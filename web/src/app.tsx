@@ -3,8 +3,13 @@ import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import { getVersion } from "./api";
 import { AliasDemo } from "./components/alias-demo";
 import { Icon } from "./components/icon";
+import {
+  enter,
+  enterHero,
+  useMotionAllowed,
+} from "./components/landing-motion";
+import { Mailbox } from "./components/mailbox";
 import { Button, buttonVariants } from "./components/ui/button";
-import mailbox from "./mailbox.webp";
 
 const repository = "https://github.com/HetulMistry/Mailonym";
 
@@ -71,16 +76,16 @@ function Header() {
   );
 }
 
-function Hero() {
+function Hero({ children }: { children: ReactNode }) {
   return (
     <section className="hero wrap" aria-labelledby="headline">
-      <div>
+      <div ref={enterHero}>
         <h1 id="headline">
           Many aliases. <span>One inbox.</span>
         </h1>
         <p>
-          Mailonym is a self-hosted email alias project. Give every site a
-          unique address and keep your real email private.
+          Keep your real email private. Give each site a unique address with
+          Mailonym, an email alias service you can host yourself.
         </p>
         <div className="hero-actions">
           <a className={buttonVariants()} href="#how-it-works">
@@ -94,14 +99,7 @@ function Hero() {
           </a>
         </div>
       </div>
-      <img
-        className="mailbox"
-        src={mailbox}
-        width="1536"
-        height="1024"
-        fetchPriority="high"
-        alt=""
-      />
+      {children}
     </section>
   );
 }
@@ -126,12 +124,20 @@ const questions = [
 ];
 
 export function App() {
+  const motionAllowed = useMotionAllowed();
+  const [paused, setPaused] = useState(false);
   return (
     <>
       <Header />
       <main>
-        <Hero />
-        <AliasDemo />
+        <Hero>
+          <Mailbox
+            motionAllowed={motionAllowed}
+            paused={paused}
+            onToggle={() => setPaused((value) => !value)}
+          />
+        </Hero>
+        <AliasDemo motionAllowed={motionAllowed} paused={paused} />
         <section className="wrap info" id="self-hosting">
           <h2>Self-hosting</h2>
           <div>
@@ -152,7 +158,14 @@ export function App() {
           <h2>FAQ</h2>
           <div>
             {questions.map(([question, answer]) => (
-              <details key={question}>
+              <details
+                key={question}
+                onToggle={({ currentTarget }) => {
+                  if (!currentTarget.open) return;
+                  const paragraph = currentTarget.querySelector("p");
+                  if (paragraph) enter(paragraph, 0.2, 6);
+                }}
+              >
                 <summary>
                   {question} <Icon name="plus" />
                 </summary>

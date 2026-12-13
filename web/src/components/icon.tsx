@@ -1,5 +1,8 @@
 // Lucide (public/licenses/lucide.txt), plus the GitHub mark from Simple Icons (CC0).
 const icons = {
+  pause: <path d="M8 5v14M16 5v14" strokeWidth="3" />,
+  play: <path d="M6 4 20 12 6 20Z" fill="currentColor" />,
+  chevron: <path d="m6 9 6 6 6-6" />,
   menu: (
     <>
       <path d="M4 5h16" />

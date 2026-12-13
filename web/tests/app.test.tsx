@@ -28,14 +28,21 @@ it("keeps demo changes local when the API is unavailable", async () => {
   render(<App />);
   await screen.findByText("API unavailable");
   const [shop, news, code] = screen.getAllByRole("switch");
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
   fireEvent.click(shop);
+  expect(screen.queryByText("To shop@alias.example")).toBeNull();
   expect(screen.getByText("2 active aliases")).toBeTruthy();
   expect(news.getAttribute("aria-checked")).toBe("true");
   fireEvent.click(news);
   expect(screen.getByText("1 active alias")).toBeTruthy();
   fireEvent.click(code);
   expect(screen.getByText("All aliases off")).toBeTruthy();
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  expect(screen.getByText(/Turn on an alias/)).toBeTruthy();
   fireEvent.click(shop);
+  expect(screen.getByRole("listitem").textContent).toContain(
+    "To shop@alias.example",
+  );
   expect(screen.getByText("1 active alias")).toBeTruthy();
   expect(request).toHaveBeenCalledTimes(1);
   expect(request.mock.calls[0][0]).toBe("/api/v1/version");
