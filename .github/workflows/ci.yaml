@@ -70,7 +70,7 @@ jobs:
       - run: docker compose up -d --no-build
       - run: |
           curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/health/ready
-          curl --fail http://127.0.0.1:8025/
+          docker run --rm --network "container:$(docker compose ps -q mailpit)" curlimages/curl:8.17.0 --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:8025/
       - run: npm install --global pnpm@12.29.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium

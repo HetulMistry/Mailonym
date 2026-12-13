@@ -40,7 +40,7 @@ func (s *Store) Read(key string) (io.ReadCloser, error) {
 }
 
 // Write publishes an object only after all bytes have been written and synced.
-func (s *Store) Write(ctx context.Context, key string, src io.Reader) error {
+func (s *Store) Write(ctx context.Context, key string, src io.Reader) (writeErr error) {
 	if !objectKey.MatchString(key) {
 		return errors.New("invalid object key")
 	}
@@ -51,7 +51,11 @@ func (s *Store) Write(ctx context.Context, key string, src io.Reader) error {
 	if err != nil {
 		return err
 	}
-	defer s.root.Remove(name)
+	defer func() {
+		if err := s.root.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
+			writeErr = errors.Join(writeErr, err)
+		}
+	}()
 	defer file.Close()
 	if _, err := io.Copy(file, contextReader{ctx, src}); err != nil {
 		return err

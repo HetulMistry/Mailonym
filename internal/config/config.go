@@ -92,7 +92,7 @@ func (cfg Config) validate() error {
 	if level.UnmarshalText([]byte(cfg.LogLevel)) != nil || (cfg.LogFormat != "json" && cfg.LogFormat != "text") {
 		return errors.New("invalid log level or format")
 	}
-	if !(strings.HasPrefix(cfg.DatabaseURL, "postgres://") || strings.HasPrefix(cfg.DatabaseURL, "postgresql://")) {
+	if !strings.HasPrefix(cfg.DatabaseURL, "postgres://") && !strings.HasPrefix(cfg.DatabaseURL, "postgresql://") {
 		return errors.New("a PostgreSQL URL is required")
 	}
 	if _, err := pgxpool.ParseConfig(cfg.DatabaseURL); err != nil {
