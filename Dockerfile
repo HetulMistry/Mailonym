@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1
+FROM --platform=$BUILDPLATFORM node:24.24.0-bookworm-slim AS frontend
+WORKDIR /src
+RUN npm install --global pnpm@12.29.0
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY web/package.json web/package.json
+RUN pnpm install --frozen-lockfile
+COPY web web
+RUN pnpm build
+
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS backend
+ARG TARGETOS
+ARG TARGETARCH
+ARG VERSION=dev
+ARG COMMIT
+ARG BUILD_DATE
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+COPY --from=frontend /src/web/dist web/dist
+RUN CGO_ENABLED=0 GOOS="${TARGETOS:-linux}" GOARCH="${TARGETARCH}" go build -trimpath -tags embed_web \
+    -ldflags "-X github.com/HetulMistry/Mailonym/internal/version.Release=${VERSION} -X github.com/HetulMistry/Mailonym/internal/version.Commit=${COMMIT} -X github.com/HetulMistry/Mailonym/internal/version.Date=${BUILD_DATE}" \
+    -o /mailonym ./cmd/mailonym
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && install -d -o 10001 -g 10001 -m 0700 /var/lib/mailonym/mail
+COPY --from=backend /mailonym /usr/local/bin/mailonym
+ENV MAILONYM_SERVER_HOST=0.0.0.0 MAILONYM_STORAGE_PATH=/var/lib/mailonym/mail
+VOLUME ["/var/lib/mailonym/mail"]
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/mailonym"]
+CMD ["serve"]

@@ -1,0 +1,66 @@
+name: mailonym-dev
+
+x-core: &core
+  image: mailonym:development
+  environment:
+    MAILONYM_DATABASE_URL: 'postgres://mailonym:development@postgres:5432/mailonym?sslmode=disable'
+  networks: [core]
+
+services:
+  postgres:
+    image: postgres:17.9-bookworm
+    environment:
+      POSTGRES_DB: mailonym
+      POSTGRES_USER: mailonym
+      POSTGRES_PASSWORD: development
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "mailonym", "-d", "mailonym"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [core]
+
+  migrate:
+    <<: *core
+    command: ["migrate", "up"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    <<: *core
+    build:
+      context: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - mail:/var/lib/mailonym/mail
+
+  mailpit:
+    image: axllent/mailpit:v1.27.9
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit:/data
+    networks: [mail-capture]
+
+networks:
+  core:
+  mail-capture:
+    internal: true
+
+volumes:
+  database:
+  mail:
+  mailpit:
