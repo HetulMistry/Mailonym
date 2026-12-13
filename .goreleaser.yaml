@@ -1,0 +1,11 @@
+version: 2
+builds:
+  - main: ./cmd/mailonym
+    binary: mailonym
+    tags: [embed_web]
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w -X github.com/HetulMistry/Mailonym/internal/version.Release={{.Version}} -X github.com/HetulMistry/Mailonym/internal/version.Commit={{.Commit}} -X github.com/HetulMistry/Mailonym/internal/version.Date={{.Date}}
