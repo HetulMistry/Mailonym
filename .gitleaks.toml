@@ -1,0 +1,9 @@
+title = "Mailonym secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exact local development PostgreSQL URL"
+regexTarget = "match"
+regexes = ['''postgres://mailonym:development@(127\.0\.0\.1|postgres):5432/mailonym\?sslmode=disable''']
