@@ -10,13 +10,11 @@ The frontend displays API connectivity while Mailonym's design resources are pen
 
 ## Develop locally
 
-### Windows PowerShell
-
-Install Go 1.27+, Node.js 24.24+ (24.x) or 26+, pnpm 12.29.0, and Docker Desktop with Compose. Start Docker Desktop and run these commands from the repository root.
+Install Go 1.27+, Node.js 24.24+ (24.x) or 26+, pnpm 12.29.0, and Docker with Compose. Start Docker and run these commands from the repository root in PowerShell, WSL, or another shell.
 
 **First-time setup**
 
-```powershell
+```sh
 go mod tidy
 pnpm install --no-frozen-lockfile
 ```
@@ -25,18 +23,15 @@ These commands populate `go.sum` and complete the pnpm workspace lockfile. They 
 
 **Terminal 1 — PostgreSQL and the Go API**
 
-```powershell
-docker compose up -d --wait postgres
-$env:MAILONYM_DATABASE_URL = 'postgres://mailonym:development@127.0.0.1:5432/mailonym?sslmode=disable'
-go run -buildvcs=false ./cmd/mailonym migrate -config configs/development.yaml up
-go run -buildvcs=false ./cmd/mailonym serve -config configs/development.yaml
+```sh
+pnpm dev:server
 ```
 
-Run `serve` after the migration exits successfully. If the Compose app is already using port 8080, run `docker compose stop app` before starting the local Go API. Restart `go run` after changing Go code.
+This starts the local PostgreSQL container, waits for it to be healthy, runs migrations, and starts the Go API. If the Compose app is already using port 8080, run `docker compose stop app` first. Restart `pnpm dev:server` after changing Go code.
 
 **Terminal 2 — Vite frontend**
 
-```powershell
+```sh
 pnpm dev
 ```
 
@@ -44,18 +39,7 @@ Open [the dev UI](http://127.0.0.1:5173). Vite reloads frontend changes and prox
 
 Stop each dev server with `Ctrl+C`. Run `docker compose down` to stop the Compose stack and retain its volumes.
 
-### WSL or another POSIX shell
-
-After the initial lockfile setup, use Make with Docker running:
-
-```sh
-make setup
-docker compose up -d --wait postgres
-make migrate-up
-make dev-api
-```
-
-Run `make dev-web` in a second terminal. For the containerized API workflow, Mailpit, and additional configuration, see the [development guide](docs/development/GETTING_STARTED.md).
+For the Make and containerized workflows, Mailpit, and database overrides, see the [development guide](docs/development/GETTING_STARTED.md).
 
 ## Repository
 

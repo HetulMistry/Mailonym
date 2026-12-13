@@ -1,6 +1,6 @@
 # Local development
 
-Use Go 1.27 or newer, Node 24.24 or newer, pnpm 12.29.0 and Docker Compose v2 or newer. GNU Make uses a POSIX shell. On Windows use WSL with Docker integration, or the PowerShell commands below.
+Use Go 1.27 or newer, Node.js 24.24+ (24.x) or 26+, pnpm 12.29.0 and Docker Compose v2 or newer. The pnpm commands work from PowerShell and POSIX shells. GNU Make uses a POSIX shell.
 
 ## Dependency bootstrap
 
@@ -26,20 +26,11 @@ make dev
 
 ## Independent Go and web development
 
-From a POSIX shell, start PostgreSQL and Mailpit with `docker compose up -d --wait postgres mailpit`, then run `make migrate-up` and `make dev-api`. Open another shell for `make dev-web`. Stop the containerized app if it already uses port 8080.
+Run `pnpm dev:server` in one terminal and `pnpm dev` in another. The server script waits for PostgreSQL, runs migrations, and starts the Go API. Stop the containerized app if it already uses port 8080. Start Mailpit separately with `docker compose up -d mailpit` if you need its capture UI.
 
-The equivalent PowerShell commands are:
+If `MAILONYM_DATABASE_URL` or `MAILONYM_DATABASE_URL_FILE` is set, `pnpm dev:server` skips starting Compose and runs migrations against the specified development database before starting the API. If a local PostgreSQL installation already listens on 5432, stop it or start the Compose database with a different loopback port and set the corresponding URL.
 
-```powershell
-go mod download
-pnpm install --frozen-lockfile
-docker compose up -d --wait postgres mailpit
-$env:MAILONYM_DATABASE_URL = 'postgres://mailonym:development@127.0.0.1:5432/mailonym?sslmode=disable'
-go run -buildvcs=false ./cmd/mailonym migrate -config configs/development.yaml up
-go run -buildvcs=false ./cmd/mailonym serve -config configs/development.yaml
-```
-
-Run `pnpm dev` in a second shell. If a local PostgreSQL installation already listens on 5432, stop it or use a Compose override to publish another loopback port and update the host-side URL.
+The Make equivalents are `docker compose up -d --wait postgres`, `make migrate-up`, and `make dev-api`, with `make dev-web` in a second terminal.
 
 ## Configuration
 
