@@ -1,0 +1,6 @@
+# Supply the PostgreSQL URL with MAILONYM_DATABASE_URL or MAILONYM_DATABASE_URL_FILE.
+server_host: 127.0.0.1
+server_port: 8080
+storage_path: /var/lib/mailonym/mail
+log_level: info
+log_format: json
