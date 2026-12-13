@@ -3,7 +3,8 @@ SHELL := /bin/sh
 
 SQLC := go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.30.0
 export MAILONYM_CONFIG ?= configs/development.yaml
-export MAILONYM_DATABASE_URL ?= postgres://mailonym:development@127.0.0.1:5432/mailonym?sslmode=disable
+export MAILONYM_DEV_DB_PORT ?= 15432
+export MAILONYM_DATABASE_URL ?= postgres://mailonym:development@127.0.0.1:$(or $(MAILONYM_DEV_DB_PORT),15432)/mailonym?sslmode=disable
 
 help:
 	@printf '%s\n' 'setup, bootstrap-locks, dev, dev-api, dev-web, build, test, test-integration, test-e2e, lint, format, typecheck, generate, migrate-up, migrate-status, doctor, docker-build, docker-up, docker-down, docker-logs'
