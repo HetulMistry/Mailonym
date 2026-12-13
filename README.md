@@ -6,7 +6,7 @@ Mailonym is an early-stage, self-hosted email identity and privacy project. It w
 
 The repository defines one Go application with a React, TypeScript, Vite and Tailwind web workspace. PostgreSQL handles application data and River jobs. The filesystem adapter provides local storage. The development stack includes Mailpit for isolated email testing. The API currently exposes liveness, readiness and version endpoints.
 
-The frontend displays API connectivity while Mailonym's design resources are pending. Alias management, receiving, forwarding, inboxes, reverse aliases, privacy controls, custom domains, webhooks and SDKs are roadmap features.
+The landing page includes an interactive alias demo, local setup links, an FAQ and API connectivity in the footer. Try the demo with `pnpm dev` alone. The three sample addresses use the reserved `.example` domain. Switches change only the current page and reset on reload. Real aliases, receiving, forwarding, inboxes, reverse aliases, privacy controls, custom domains, webhooks and SDKs are roadmap features.
 
 ## Develop locally
 

@@ -18,7 +18,7 @@ flowchart TD
 - `internal/config` validates supported settings and keeps the database URL out of configuration errors. `internal/version` exposes build metadata in the CLI. Public version replies include only the release identifier.
 - `internal/database` embeds one application migration and uses Goose and River migrations explicitly. PostgreSQL access uses pgx. sqlc is configured against the migration tree and query directory.
 - `internal/storage/filesystem` accepts opaque lowercase hex keys and uses a root-confined filesystem handle. Writes use private temp files and synchronize data before the final rename. The service account must own the storage location. Deployment must verify host ACLs on Windows and provide private mounts on Linux. On Windows, a handle-relative rename that reports an invalid handle falls back to same-directory rename after checking the root identity. Keep the storage path and its parents under operator control.
-- `web` owns the minimal connectivity page, client routing and testing. A Go build tag selects the embedded bundle. Vite proxies local API requests during development.
+- `web` owns the landing page, client routing and testing. The alias demo uses local React state. Only the footer's connectivity check calls the version API. A Go build tag selects the embedded bundle. Vite proxies local API requests during development.
 - No job workers start during HTTP serving. The integration test owns its disposable queue probe.
 
 ## Planned modules

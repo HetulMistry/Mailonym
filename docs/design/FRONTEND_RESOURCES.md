@@ -1,12 +1,22 @@
 # Frontend resources
 
-The initial repository contained no design files. The attached engineering brief specifies the frontend foundation. The owner will supply visual references separately.
+The owner delegated visual direction for the public landing page. The following inventory covers that page only. Record the source, intended use and constraints when adding resources for other screens.
 
-As resources arrive, record their path, approved use, owner or source, and any implementation constraints. The Phase 0 web page displays the product name and API status. Brand, typography, design tokens, components and product layouts await those resources.
+## Landing page
+
+| Resource | Use and constraints |
+| --- | --- |
+| [Engraving example in the pinned design guide](https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/references/refs.md) | Single visual reference for the landing page. Use a cobalt engraving on warm paper and serif display type. |
+| `web/public/mailonym.svg` and `web/src/mailbox.webp` | Original envelope mark and generated mailbox illustration for Mailonym. Bundle both locally. The illustration is decorative. |
+| `web/src/styles.css` and `web/src/dm-sans.woff2` | Local Times serif stack for headings and a Latin subset of [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) for body and controls. Keep the SIL OFL notice. |
+| `web/src/components/ui/button.tsx` | [shadcn/ui New York button](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/button.tsx) adapted for native buttons and anchor styles. Keep the MIT notice. |
+| `web/src/components/icon.tsx` | [Lucide](https://github.com/lucide-icons/lucide) line icons and the GitHub mark from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0). Notices ship under `web/public/licenses`. |
+
+Use sample addresses only for the interactive demo. The diagram illustrates planned forwarding, makes no delivery requests and stores nothing. Check the version endpoint in the footer independently.
 
 ## Owner-provided development references
 
-These resources guide frontend implementation and review. Mailonym's visual direction and component inventory will come from its own approved design resources.
+These resources guide frontend implementation and review.
 
 | Resource | Use in Mailonym |
 | --- | --- |
