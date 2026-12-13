@@ -1,0 +1,26 @@
+{
+  "name": "mailonym",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @mailonym/web dev",
+    "lint": "biome lint web",
+    "format": "biome format --write web",
+    "typecheck": "pnpm --filter @mailonym/web typecheck",
+    "test": "pnpm --filter @mailonym/web test",
+    "build": "pnpm --filter @mailonym/web build",
+    "test:e2e": "playwright test",
+    "commitlint": "commitlint"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.4",
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@playwright/test": "1.65.2"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "^24.24.0 || >=26.0.0"
+  }
+}

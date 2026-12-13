@@ -1,0 +1,6 @@
+packages:
+  - web
+  - packages/*
+  - clients/extension
+  - clients/mobile
+  - sdk/typescript
