@@ -17,3 +17,5 @@ test-results/
 .idea/
 .vscode/
 .DS_Store
+/.agents/skills/unslop/
+/.agents/skills/unslop-anything/

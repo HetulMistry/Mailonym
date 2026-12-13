@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "setup:ui-review": "node scripts/setup-ui-review.mjs",
     "dev": "pnpm --filter @mailonym/web dev",
     "dev:server": "node scripts/dev-server.mjs",
     "lint": "biome lint web",
