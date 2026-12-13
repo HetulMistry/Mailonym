@@ -9,3 +9,5 @@ Treat inbound mail as untrusted. Keep SMTP transport in Postfix, LMTP private, a
 Acknowledge mail only after durable storage and the metadata/job transaction succeed. Make workers idempotent and cancellation-aware. Bound retries and resource use. Account for partial failure and preserve data during recovery.
 
 Use owner-approved frontend resources recorded in the design inventory. The engineering-only page may display API connectivity while those resources are pending. Keep the default distribution self-hostable without commercial feature gates, mandatory SaaS, or external telemetry.
+
+Follow the [frontend review workflow](docs/design/FRONTEND_RESOURCES.md#required-frontend-workflow) for every user-facing web change. Use shadcn/ui for shared product components and Motion as the sole animation library when animation is needed. Apply both pinned review guides. Require explicit owner approval before changing the frontend stack, either review tool, its pinned revision, or this workflow.
