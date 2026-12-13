@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @mailonym/web dev",
+    "dev:server": "node scripts/dev-server.mjs",
     "lint": "biome lint web",
     "format": "biome format --write web",
     "typecheck": "pnpm --filter @mailonym/web typecheck",
