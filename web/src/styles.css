@@ -1,3 +1,492 @@
 @import "tailwindcss" source(none);
 
 @source "./";
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("./dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "DM Sans", Arial, sans-serif;
+  --color-ink: #10192c;
+  --color-primary: #1848d8;
+  --color-primary-hover: #1136af;
+  --color-line: #cbd0d9;
+}
+
+:root {
+  --paper: #fdfcf8;
+  --muted: #465064;
+  --rule: #dedfdc;
+  background: var(--paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: #ccdafe;
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+.wrap {
+  width: min(86%, 1200px);
+  margin-inline: auto;
+}
+section[id] {
+  scroll-margin-top: 32px;
+}
+.action {
+  min-height: 52px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.action:active {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+header {
+  border-bottom: 1px solid var(--rule);
+}
+.masthead,
+footer,
+nav,
+.brand,
+.hero-actions,
+.text-link,
+summary {
+  display: flex;
+  align-items: center;
+}
+.masthead {
+  min-height: 88px;
+  justify-content: space-between;
+  position: relative;
+}
+.brand {
+  gap: 10px;
+  font-size: 1.625rem;
+  letter-spacing: -0.055em;
+  font-weight: 700;
+}
+nav {
+  gap: clamp(24px, 3vw, 48px);
+}
+nav a,
+footer a:not(.brand) {
+  font-size: 0.96rem;
+  font-weight: 500;
+  padding-block: 12px;
+}
+nav a:hover,
+footer a:hover,
+summary:hover {
+  color: var(--color-primary);
+}
+.github,
+.menu-toggle {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 0.9375rem;
+}
+.menu-toggle {
+  display: none;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 47% 53%;
+  align-items: center;
+  padding-block: clamp(72px, 7vw, 112px);
+}
+h1,
+h2 {
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+}
+h1 {
+  font-size: clamp(4rem, 7.8vw, 6.875rem);
+  line-height: 0.95;
+}
+h1 span {
+  display: block;
+  color: var(--color-primary);
+  font-style: italic;
+}
+h2 {
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  line-height: 1.04;
+}
+.hero p {
+  max-width: min(94%, 28rem);
+  font-size: clamp(1.06rem, 1.45vw, 1.25rem);
+  letter-spacing: -0.015em;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-block: 28px 32px;
+  text-wrap: pretty;
+}
+.hero-actions {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hero-actions a:first-child {
+  gap: 16px;
+}
+.mailbox {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+
+/* The line drawing joins the three sample addresses to one destination. */
+.demo {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 6%;
+  align-items: center;
+  border: 1px solid #d3dcf2;
+  background: #f1f5ff;
+  padding: clamp(32px, 4vw, 64px);
+  border-radius: 20px;
+}
+.explanation p,
+.info p {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.explanation p {
+  margin-block: 16px 24px;
+}
+small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.diagram {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(248px, 1.65fr) minmax(56px, 0.8fr) minmax(
+      144px,
+      1fr
+    );
+}
+fieldset {
+  display: grid;
+  gap: 16px;
+}
+.alias,
+.inbox {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid #cdd7ec;
+  box-shadow: 0 2px 4px #10192c08;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.alias {
+  font-size: 0.9375rem;
+  min-height: 56px;
+  padding: 8px 16px;
+  gap: 12px;
+  cursor: pointer;
+}
+.alias:hover,
+.alias:focus-within {
+  border-color: var(--color-primary);
+}
+.alias svg,
+.inbox svg,
+.text-link {
+  color: var(--color-primary);
+}
+.alias input {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: 22px;
+  padding: 3px;
+  background: #697388;
+  border-radius: 16px;
+  margin-left: auto;
+  cursor: pointer;
+}
+.alias input::before {
+  content: "";
+  display: block;
+  background: white;
+  border-radius: 50%;
+  height: 16px;
+  width: 16px;
+}
+.alias input:checked {
+  background: var(--color-primary);
+}
+.alias input:checked::before {
+  margin-left: auto;
+}
+.alias:has(input:not(:checked)) span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.routes {
+  width: 100%;
+  height: 200px;
+  stroke: var(--color-primary);
+  stroke-width: 1.6;
+}
+.routes path {
+  vector-effect: non-scaling-stroke;
+}
+.routes path:not(.arrow) {
+  stroke-dasharray: 5 4;
+}
+.inbox {
+  flex-direction: column;
+  padding: 24px 8px;
+}
+.inbox strong {
+  font-weight: 600;
+  margin-top: 8px;
+  font-size: 1.125rem;
+}
+.inbox p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  padding-block: clamp(56px, 6vw, 88px);
+  border-bottom: 1px solid var(--rule);
+}
+.text-link {
+  width: fit-content;
+  gap: 6px;
+  font-weight: 600;
+  margin-top: 16px;
+  padding-block: 8px;
+}
+.text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+details + details {
+  border-top: 1px solid var(--rule);
+}
+summary {
+  justify-content: space-between;
+  gap: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 1.125rem;
+  padding-block: 20px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.info summary svg {
+  flex-shrink: 0;
+}
+details[open] svg {
+  transform: rotate(45deg);
+}
+.info details p {
+  padding-bottom: 20px;
+}
+footer {
+  gap: 32px;
+  padding-block: 36px;
+}
+footer .brand {
+  margin-right: auto;
+  font-size: 1.25rem;
+}
+footer img {
+  width: 28px;
+}
+footer [role="status"] {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 1080px) {
+  .wrap {
+    width: 90%;
+  }
+  .action {
+    padding-inline: 16px;
+  }
+  .demo {
+    gap: 4%;
+    padding: 32px;
+  }
+  .alias {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+}
+@media (max-width: 920px) {
+  .demo {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .explanation p {
+    margin-block: 12px;
+  }
+  .hero {
+    grid-template-columns: 50% 50%;
+    padding-block: 56px;
+  }
+  .hero-actions .action {
+    padding-inline: 12px;
+    font-size: 0.9375rem;
+    min-height: 48px;
+  }
+  .hero-actions a:first-child {
+    gap: 8px;
+  }
+  .hero p {
+    margin-block: 20px 24px;
+  }
+  .info {
+    grid-template-columns: 32% 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .masthead {
+    min-height: 72px;
+    gap: 12px;
+  }
+  .brand {
+    margin-right: auto;
+    font-size: 1.375rem;
+    gap: 8px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  .menu-toggle {
+    display: flex;
+    order: 1;
+    width: 44px;
+  }
+  .github {
+    padding-inline: 10px;
+  }
+  .github svg:last-child {
+    display: none;
+  }
+  nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    border: 1px solid var(--color-line);
+    background: var(--paper);
+    padding: 8px 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #10192c0d;
+    z-index: 1;
+  }
+  nav[data-open="true"] {
+    display: grid;
+    gap: 0;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    padding-block: 44px 36px;
+    gap: 36px;
+  }
+  .hero > div,
+  .mailbox {
+    width: min(100%, 500px);
+    margin-inline: auto;
+  }
+  h1 {
+    font-size: clamp(3.25rem, 15vw, 5.5rem);
+  }
+  .hero p {
+    max-width: none;
+  }
+  .info {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-block: 44px;
+  }
+  footer {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .demo {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+  .diagram {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  fieldset {
+    gap: 10px;
+  }
+  .routes {
+    display: none;
+  }
+  .inbox {
+    flex-direction: row;
+    gap: 8px;
+    padding: 12px;
+  }
+  .inbox svg {
+    width: 20px;
+  }
+  .inbox strong {
+    font-size: 0.9375rem;
+    margin: 0;
+  }
+  .inbox p {
+    margin-left: auto;
+  }
+  footer [role="status"] {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .masthead {
+    gap: 6px;
+  }
+  .github {
+    font-size: 0.875rem;
+    padding-inline: 8px;
+  }
+  .hero-actions,
+  .masthead .brand {
+    gap: 4px;
+  }
+  .hero-actions .action {
+    padding-inline: 8px;
+  }
+  .alias,
+  .inbox {
+    padding-inline: 8px;
+    font-size: 0.875rem;
+  }
+}
+@media (forced-colors: active) {
+  .alias input {
+    appearance: auto;
+  }
+  .alias input::before {
+    display: none;
+  }
+}

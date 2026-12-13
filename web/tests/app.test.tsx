@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { App } from "../src/app";
@@ -9,14 +9,34 @@ afterEach(() => {
 });
 
 it("shows the Mailonym identity and the running API version", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ version: "test" })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ version: "test" })),
+  );
   render(<App />);
-  expect(screen.getByRole("heading").textContent).toBe("Mailonym");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "Many aliases. One inbox.",
+  );
+  expect(screen.getByRole("banner").textContent).toContain("Mailonym");
+  expect(screen.getByRole("status").textContent).toContain("Connecting");
   await screen.findByText("API connected (test)");
 });
 
-it("reports API unavailability", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+it("keeps demo changes local when the API is unavailable", async () => {
+  const request = vi.fn().mockRejectedValue(new Error("offline"));
+  vi.stubGlobal("fetch", request);
   render(<App />);
   await screen.findByText("API unavailable");
+  const [shop, news, code] = screen.getAllByRole("switch");
+  fireEvent.click(shop);
+  expect(screen.getByText("2 active aliases")).toBeTruthy();
+  expect(news.getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(news);
+  expect(screen.getByText("1 active alias")).toBeTruthy();
+  fireEvent.click(code);
+  expect(screen.getByText("All aliases off")).toBeTruthy();
+  fireEvent.click(shop);
+  expect(screen.getByText("1 active alias")).toBeTruthy();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls[0][0]).toBe("/api/v1/version");
 });
