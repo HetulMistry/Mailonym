@@ -14,6 +14,8 @@ The owner delegated visual direction for the public landing page. The following 
 
 Use sample addresses only for the interactive demo. The diagram illustrates planned forwarding, makes no delivery requests and stores nothing. Check the version endpoint in the footer independently.
 
+The hero enters once, with the mailbox appearing when its image loads. In `web/src/components/mailbox.tsx`, original SVG envelopes follow a loop into the existing engraving. Motion runs the flight and the enabled demo routes while visible. The mailbox control pauses or resumes both. Reduced motion restores the static engraving and leaves the routes and alias count readable. The collapsible inbox preview shows one sample message per enabled alias, including an empty state when all are off.
+
 ## Owner-provided development references
 
 These resources guide frontend implementation and review.
