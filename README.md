@@ -15,11 +15,10 @@ Install Go 1.27+, Node.js 24.24+ (24.x) or 26+, pnpm 12.29.0, and Docker with Co
 **First-time setup**
 
 ```sh
-go mod tidy
 pnpm install --no-frozen-lockfile
 ```
 
-These commands populate `go.sum` and complete the pnpm workspace lockfile. They need access to the Go and npm registries. Once both lockfiles are complete, use `go mod download` and `pnpm install --frozen-lockfile` for routine installs.
+This completes the pnpm workspace lockfile. Once the lockfile is complete, use `pnpm install --frozen-lockfile` for routine installs.
 
 **Terminal 1 — PostgreSQL and the Go API**
 
@@ -27,7 +26,7 @@ These commands populate `go.sum` and complete the pnpm workspace lockfile. They 
 pnpm dev:server
 ```
 
-This starts the local PostgreSQL container, waits for it to be healthy, runs migrations, and starts the Go API. If the Compose app is already using port 8080, run `docker compose stop app` first. Restart `pnpm dev:server` after changing Go code.
+If `go.sum` is missing, the launcher runs `go mod tidy` first. This requires access to the Go module proxy. The launcher then starts the local PostgreSQL container on `127.0.0.1:15432`, waits for it to be healthy, runs migrations, and starts the Go API. If Windows refuses the PostgreSQL port or another service uses it, set `MAILONYM_DEV_DB_PORT` in your shell before running `pnpm dev:server`. If the Compose app is already using port 8080, run `docker compose stop app` first. Restart `pnpm dev:server` after changing Go code.
 
 **Terminal 2 — Vite frontend**
 

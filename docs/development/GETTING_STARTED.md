@@ -14,6 +14,8 @@ go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.30.0 generate
 
 Retain the generated lockfiles and Go query package as tracked source. Subsequent installs use `pnpm install --frozen-lockfile` and `go mod download`. The container build and CI expect the real lockfiles.
 
+For the host development workflow, `pnpm dev:server` runs `go mod tidy` before starting PostgreSQL when `go.sum` is missing. If dependency setup fails, resolve the reported Go error and rerun the launcher.
+
 ## Container and Vite workflow
 
 ```sh
@@ -28,7 +30,18 @@ make dev
 
 Run `pnpm dev:server` in one terminal and `pnpm dev` in another. The server script waits for PostgreSQL, runs migrations, and starts the Go API. Stop the containerized app if it already uses port 8080. Start Mailpit separately with `docker compose up -d mailpit` if you need its capture UI.
 
-If `MAILONYM_DATABASE_URL` or `MAILONYM_DATABASE_URL_FILE` is set, `pnpm dev:server` skips starting Compose and runs migrations against the specified development database before starting the API. If a local PostgreSQL installation already listens on 5432, stop it or start the Compose database with a different loopback port and set the corresponding URL.
+On Windows, the launcher also checks `%ProgramFiles%\Go\bin` when the terminal PATH is stale. For commands such as `go mod tidy`, open a new terminal after installing Go, or add its bin directory to the current PowerShell session with `$env:Path += ";$env:ProgramFiles\Go\bin"`.
+
+PostgreSQL is published at `127.0.0.1:15432`. If the port is unavailable, set `MAILONYM_DEV_DB_PORT` in the shell that runs the launcher. For example, in PowerShell:
+
+```powershell
+$env:MAILONYM_DEV_DB_PORT = '25432'
+pnpm dev:server
+```
+
+In a POSIX shell, run `MAILONYM_DEV_DB_PORT=25432 pnpm dev:server`. Compose reuses the existing database volume when it changes the published port.
+
+If `MAILONYM_DATABASE_URL` or `MAILONYM_DATABASE_URL_FILE` is set, `pnpm dev:server` skips starting Compose and runs migrations against the specified development database before starting the API.
 
 The Make equivalents are `docker compose up -d --wait postgres`, `make migrate-up`, and `make dev-api`, with `make dev-web` in a second terminal.
 
