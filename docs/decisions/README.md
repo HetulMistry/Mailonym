@@ -24,3 +24,8 @@ Use a numbered ADR with a title, status, context, decision, alternatives, conseq
 | [018](ADR-018.md) | No mandatory telemetry | Accepted |
 | [019](ADR-019.md) | Instance portability | Accepted |
 | [020](ADR-020.md) | Core and SDK licensing | Proposed |
+| [021](ADR-021.md) | Passwordless account authentication | Proposed |
+| [022](ADR-022.md) | Optional Clerk Google authentication | Proposed |
+| [023](ADR-023.md) | Native Rust application and WebAssembly client | Proposed |
+| [024](ADR-024.md) | Free custom domains and connected mailboxes in one client | Proposed |
+| [025](ADR-025.md) | Bun for JavaScript workspaces and scripts | Proposed |
