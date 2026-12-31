@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"net"
 	"os"
 	"os/signal"
 	"syscall"
@@ -14,12 +15,13 @@ import (
 	"github.com/HetulMistry/Mailonym/internal/app"
 	"github.com/HetulMistry/Mailonym/internal/config"
 	"github.com/HetulMistry/Mailonym/internal/database"
+	"github.com/HetulMistry/Mailonym/internal/mail/lmtp"
 	"github.com/HetulMistry/Mailonym/internal/storage/filesystem"
 	"github.com/HetulMistry/Mailonym/internal/version"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const usage = "usage: mailonym <serve | version | doctor | migrate> [-config path] [up | status]"
+const usage = "usage: mailonym <serve | mail | version | doctor | migrate> [-config path] [up | status]"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -42,7 +44,7 @@ func run(ctx context.Context, args []string) error {
 	if command == "version" && len(args) == 1 {
 		return json.NewEncoder(os.Stdout).Encode(version.Current())
 	}
-	if command != "serve" && command != "doctor" && command != "migrate" {
+	if command != "serve" && command != "mail" && command != "doctor" && command != "migrate" {
 		return errors.New(usage)
 	}
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
@@ -70,6 +72,23 @@ func run(ctx context.Context, args []string) error {
 	switch command {
 	case "serve":
 		return app.Serve(ctx, cfg, pool)
+	case "mail":
+		if cfg.LMTPPort == 0 {
+			return errors.New("configure MAILONYM_LMTP_PORT and MAILONYM_LMTP_RECIPIENT")
+		}
+		if err := os.MkdirAll(cfg.StoragePath, 0o700); err != nil {
+			return errors.New("cannot prepare mail storage")
+		}
+		store, err := filesystem.Open(cfg.StoragePath)
+		if err != nil {
+			return errors.New("cannot open mail storage")
+		}
+		defer store.Close()
+		listener, err := net.Listen("tcp", cfg.LMTPAddress())
+		if err != nil {
+			return err
+		}
+		return (&lmtp.Server{Store: store, DB: pool, Recipient: cfg.LMTPRecipient}).Serve(ctx, listener)
 	case "doctor":
 		return doctor(ctx, cfg, pool)
 	default:
