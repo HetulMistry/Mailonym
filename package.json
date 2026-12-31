@@ -13,7 +13,10 @@
   "scripts": {
     "setup:ui-review": "node scripts/setup-ui-review.mjs",
     "dev": "bun run --filter @mailonym/web dev",
+    "dev:local": "node scripts/dev-local.mjs",
+    "dev:services": "node --env-file=.env.example --env-file-if-exists=.env scripts/dev-services.mjs",
     "dev:server": "node scripts/dev-server.mjs",
+    "infra:down": "docker compose -f compose.yaml -f compose.dev.yaml down",
     "lint": "biome lint web",
     "format": "biome format --write web",
     "typecheck": "bun run --filter @mailonym/web typecheck",
