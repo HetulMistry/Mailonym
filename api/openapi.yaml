@@ -40,6 +40,91 @@ paths:
                     type: string
               example:
                 version: dev
+  /api/v1/auth/providers:
+    get:
+      operationId: getAuthProviders
+      responses:
+        '200':
+          description: Enabled sign-in methods
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email, google]
+                properties:
+                  email: { type: boolean }
+                  google: { type: boolean }
+                  clerkPublishableKey: { type: string, description: Public Clerk browser key or empty when disabled }
+  /api/v1/auth/email/request:
+    post:
+      operationId: requestEmailSignIn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '202': { description: Sign-in link requested or recently sent }
+        '400': { description: Invalid email }
+        '503': { description: Email delivery unavailable }
+  /api/v1/auth/email/verify:
+    post:
+      operationId: verifyEmailSignIn
+      description: Requires same-origin request. Consumes a single-use link and sets an HttpOnly session cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '204': { description: Signed in }
+        '400': { description: Invalid or expired link }
+        '403': { description: Invalid origin }
+  /api/v1/auth/clerk/exchange:
+    post:
+      operationId: exchangeClerkSession
+      description: Requires same-origin Origin and a Bearer Clerk session token. Validates signature, issuer, authorized party, expiry, active session and verified primary email. Sets a local HttpOnly session. Does not merge accounts by email.
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Local session created }
+        '401': { description: Invalid Clerk session or unverified email }
+        '403': { description: Invalid origin }
+        '404': { description: Clerk not configured }
+        '409': { description: Account could not be provisioned; use existing sign-in method }
+        '429': { description: Rate limit exceeded }
+        '503': { description: Provider or database unavailable }
+  /api/v1/auth/session:
+    get:
+      operationId: getSession
+      responses:
+        '200':
+          description: Current account
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email]
+                properties:
+                  email: { type: string, format: email }
+        '401': { description: No valid session }
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204': { description: Session invalidated }
+        '403': { description: Invalid origin }
 components:
   responses:
     Healthy:
