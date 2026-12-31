@@ -11,11 +11,11 @@ help:
 
 bootstrap-locks:
 	go mod tidy
-	pnpm install --lockfile-only
+	bun install --lockfile-only
 
 setup:
 	go mod download
-	pnpm install --frozen-lockfile
+	bun install --frozen-lockfile
 
 dev: dev-web
 
@@ -23,12 +23,12 @@ dev-api:
 	go run -buildvcs=false ./cmd/mailonym serve
 
 dev-web:
-	pnpm dev
+	bun run dev
 
 build: build-web build-api
 
 build-web:
-	pnpm build
+	bun run build
 
 build-api: build-web
 	mkdir -p bin
@@ -40,25 +40,25 @@ test-go:
 	go test ./...
 
 test-web:
-	pnpm test
+	bun run test
 
 test-integration:
 	@test -n "$$MAILONYM_TEST_DATABASE_URL" || { printf '%s\n' 'Set MAILONYM_TEST_DATABASE_URL to a disposable test database'; exit 1; }
 	go test -tags integration -count=1 ./tests/integration
 
 test-e2e:
-	pnpm test:e2e
+	bun run test:e2e
 
 lint:
 	go vet ./...
-	pnpm lint
+	bun run lint
 
 format:
 	gofmt -w cmd internal web tests/integration
-	pnpm format
+	bun run format
 
 typecheck:
-	pnpm typecheck
+	bun run typecheck
 
 generate: generate-sql
 

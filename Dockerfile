@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.5 AS bun
 FROM --platform=$BUILDPLATFORM node:24.24.0-bookworm-slim AS frontend
 WORKDIR /src
-RUN npm install --global pnpm@12.29.0
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+COPY package.json bun.lock bunfig.toml ./
 COPY web/package.json web/package.json
-RUN pnpm install --frozen-lockfile
+RUN bun install --frozen-lockfile
 COPY web web
-RUN pnpm build
+RUN bun run build
 
 FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS backend
 ARG TARGETOS

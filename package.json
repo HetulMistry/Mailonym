@@ -3,15 +3,22 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "web",
+    "packages/*",
+    "clients/*",
+    "sdk/*"
+  ],
   "scripts": {
     "setup:ui-review": "node scripts/setup-ui-review.mjs",
-    "dev": "pnpm --filter @mailonym/web dev",
+    "dev": "bun run --filter @mailonym/web dev",
     "dev:server": "node scripts/dev-server.mjs",
     "lint": "biome lint web",
     "format": "biome format --write web",
-    "typecheck": "pnpm --filter @mailonym/web typecheck",
-    "test": "pnpm --filter @mailonym/web test",
-    "build": "pnpm --filter @mailonym/web build",
+    "typecheck": "bun run --filter @mailonym/web typecheck",
+    "test": "bun run --filter @mailonym/web test",
+    "build": "bun run --filter @mailonym/web build",
     "test:e2e": "playwright test",
     "commitlint": "commitlint"
   },
@@ -21,7 +28,6 @@
     "@commitlint/config-conventional": "21.2.4",
     "@playwright/test": "1.65.2"
   },
-  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "^24.24.0 || >=26.0.0"
   }

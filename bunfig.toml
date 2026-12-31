@@ -1,0 +1,2 @@
+# Keep Compose's root .env out of the host scripts and frontend tooling.
+env = false

@@ -52,7 +52,7 @@ for (const [command, args] of commands) {
     const [code, signal] = await once(child, "close");
     if (code !== 0) {
       if (isGoBootstrap && !signal) {
-        console.error("Go dependency setup failed. Resolve the error above and rerun pnpm dev:server.");
+        console.error("Go dependency setup failed. Resolve the error above and rerun bun run dev:server.");
       }
       process.exitCode = code ?? (signal === "SIGINT" ? 130 : 1);
       break;
