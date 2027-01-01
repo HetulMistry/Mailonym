@@ -9,6 +9,10 @@
 
 The app uses a non-root service account in the container and stores mail under `/var/lib/mailonym/mail`. Current Compose publishes localhost ports and uses local credentials. Mailpit is on an internal capture network and has no configured relay. Plain SMTP on the machine is only the Mailpit test endpoint. There is no Mailonym SMTP listener at this phase.
 
+Development Compose can send login links to Mailpit on its internal capture network. Inspect links at `http://127.0.0.1:8025`. The captured email does not leave the host. For public deployment configure `MAILONYM_PUBLIC_URL` with HTTPS, an operator-controlled SMTP relay, and optionally Clerk keys for Google sign-in; follow the [Clerk setup](../development/CLERK.md). The dev preview flag is absent from production builds. Workspace content remains a fixture until authorization and mailbox modules ship.
+
+For a local Phase 1 LMTP ingestion test, run migrations, set `MAILONYM_LMTP_PORT=2526` and `MAILONYM_LMTP_RECIPIENT=test@example.test`, then run `mailonym mail`. The listener binds only `127.0.0.1` and is not included in Compose. Configure a private Postfix transport separately after recipient validation and retry behavior are in place. This command only persists mail and pending jobs; it does not deliver messages to an inbox.
+
 Use `docker compose config --quiet` to validate configuration. Use `docker compose down` to stop services while retaining volumes. For troubleshooting, view `docker compose ps -a` and `docker compose logs migrate app postgres mailpit`. Check `/health/live` for HTTP liveness and `/health/ready` for required dependencies. If a migration fails, review PostgreSQL logs and also confirm the role and database selected in the URL. No rollback or deletion runs automatically.
 
 Release engineering is deferred. The GoReleaser scaffold targets AMD64 and ARM64 after the web build exists. Establish semver, verified signed checksums, container provenance and SBOMs before publishing binaries or GHCR images.
