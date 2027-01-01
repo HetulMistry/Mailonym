@@ -1,5 +1,7 @@
 # Deployment profiles
 
+The runtime image uses `scratch` with the static Mailonym binary and the build image's CA bundle. It has no shell or package manager. Run diagnostics with `docker compose run --rm app doctor` and give UID 10001 write access to the private mail volume.
+
 | Profile | Status | Components |
 | --- | --- | --- |
 | Development | Phase 0 configuration | Mailonym, PostgreSQL, Mailpit and named volumes |

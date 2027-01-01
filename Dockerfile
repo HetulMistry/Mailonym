@@ -24,10 +24,11 @@ RUN CGO_ENABLED=0 GOOS="${TARGETOS:-linux}" GOARCH="${TARGETARCH}" go build -tri
     -ldflags "-X github.com/HetulMistry/Mailonym/internal/version.Release=${VERSION} -X github.com/HetulMistry/Mailonym/internal/version.Commit=${COMMIT} -X github.com/HetulMistry/Mailonym/internal/version.Date=${BUILD_DATE}" \
     -o /mailonym ./cmd/mailonym
 
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && install -d -o 10001 -g 10001 -m 0700 /var/lib/mailonym/mail
+RUN install -d -m 0700 /var/lib/mailonym/mail
+
+FROM scratch
+COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=backend --chown=10001:10001 /var/lib/mailonym/ /var/lib/mailonym/
 COPY --from=backend /mailonym /usr/local/bin/mailonym
 ENV MAILONYM_SERVER_HOST=0.0.0.0 MAILONYM_STORAGE_PATH=/var/lib/mailonym/mail
 VOLUME ["/var/lib/mailonym/mail"]
