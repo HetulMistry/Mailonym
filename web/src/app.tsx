@@ -1,4 +1,5 @@
 import { Component, type ReactNode, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 
 import { getVersion } from "./api";
 import { AliasDemo } from "./components/alias-demo";
@@ -9,6 +10,7 @@ import {
   useMotionAllowed,
 } from "./components/landing-motion";
 import { Mailbox } from "./components/mailbox";
+import { ThemeToggle } from "./components/theme-toggle";
 import { Button, buttonVariants } from "./components/ui/button";
 
 const repository = "https://github.com/HetulMistry/Mailonym";
@@ -68,9 +70,11 @@ function Header() {
           <a href="#self-hosting">Self-hosting</a>
           <a href="#faq">FAQ</a>
         </nav>
-        <a href={repository} className={`${buttonVariants("outline")} github`}>
-          <Icon name="github" /> GitHub <Icon name="arrow-up-right" size={16} />
-        </a>
+        <div className="masthead-actions"><ThemeToggle />
+        <Link to="/login" className={`${buttonVariants("outline")} github`}>
+          Sign in <Icon name="arrow-right" size={16} />
+        </Link>
+        </div>
       </div>
     </header>
   );
@@ -88,14 +92,11 @@ function Hero({ children }: { children: ReactNode }) {
           Mailonym, an email alias service you can host yourself.
         </p>
         <div className="hero-actions">
-          <a className={buttonVariants()} href="#how-it-works">
+          <Link className={buttonVariants()} to="/login">
+            Explore Mailonym <Icon name="arrow-right" />
+          </Link>
+          <a className={buttonVariants("outline")} href="#how-it-works">
             Try the demo <Icon name="arrow-right" />
-          </a>
-          <a
-            className={buttonVariants("outline")}
-            href={`${repository}#develop-locally`}
-          >
-            <Icon name="book-open" /> Read docs
           </a>
         </div>
       </div>

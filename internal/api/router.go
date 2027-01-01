@@ -10,12 +10,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/HetulMistry/Mailonym/internal/auth"
 	"github.com/HetulMistry/Mailonym/internal/version"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-func Router(log *slog.Logger, ready func(context.Context) error, assets fs.FS) http.Handler {
+func Router(log *slog.Logger, ready func(context.Context) error, assets fs.FS, authService ...*auth.Service) http.Handler {
 	router := chi.NewRouter()
 	router.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -24,6 +25,10 @@ func Router(log *slog.Logger, ready func(context.Context) error, assets fs.FS) h
 			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("Referrer-Policy", "no-referrer")
 			w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+			if len(authService) > 0 && authService[0] != nil && authService[0].Config.ClerkIssuer() != "" {
+				origin := authService[0].Config.ClerkIssuer()
+				w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' "+origin+" https://challenges.cloudflare.com; connect-src 'self' "+origin+"; worker-src 'self' blob:; img-src 'self' data: https://img.clerk.com; style-src 'self' 'unsafe-inline'; frame-src "+origin+" https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+			}
 			w.Header().Set("X-Frame-Options", "DENY")
 			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 			start := time.Now()
@@ -60,6 +65,15 @@ func Router(log *slog.Logger, ready func(context.Context) error, assets fs.FS) h
 	router.Get("/api/v1/version", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"version": version.Release})
 	})
+	if len(authService) != 0 && authService[0] != nil {
+		s := authService[0]
+		router.Get("/api/v1/auth/providers", s.Available)
+		router.Post("/api/v1/auth/email/request", s.RequestLink)
+		router.Post("/api/v1/auth/email/verify", s.VerifyLink)
+		router.Post("/api/v1/auth/clerk/exchange", s.ClerkExchange)
+		router.Get("/api/v1/auth/session", s.Session)
+		router.Post("/api/v1/auth/logout", s.Logout)
+	}
 	router.MethodNotAllowed(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Allow", "GET")
 		problem(w, http.StatusMethodNotAllowed)

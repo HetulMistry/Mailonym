@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/HetulMistry/Mailonym/internal/api"
+	"github.com/HetulMistry/Mailonym/internal/auth"
 	"github.com/HetulMistry/Mailonym/internal/config"
 	"github.com/HetulMistry/Mailonym/internal/storage/filesystem"
 	"github.com/HetulMistry/Mailonym/internal/version"
@@ -55,10 +56,10 @@ func Serve(ctx context.Context, cfg config.Config, pool *pgxpool.Pool) error {
 		return err
 	}
 	server := &http.Server{
-		Handler:           api.Router(log, readiness, web.Assets()),
+		Handler:           api.Router(log, readiness, web.Assets(), &auth.Service{DB: pool, Config: cfg}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      15 * time.Second,
+		WriteTimeout:      30 * time.Second,
 		IdleTimeout:       60 * time.Second,
 		ErrorLog:          slog.NewLogLogger(handler, slog.LevelWarn),
 	}

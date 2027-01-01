@@ -99,6 +99,19 @@ export function Mailbox({
   const label = paused ? "Resume animations" : "Pause animations";
   return (
     <div className="mailbox">
+      <svg width="0" height="0" aria-hidden="true" className="engraving-filter">
+        <defs>
+          <filter id="night-ink" colorInterpolationFilters="sRGB">
+            {/* Map the original ink density to muted cobalt; paper becomes black
+                and disappears under screen blending, preserving the fine hatching. */}
+            <feColorMatrix type="matrix" values="
+              -.068 -.229 -.023 0 .32
+              -.096 -.322 -.032 0 .45
+              -.153 -.515 -.052 0 .72
+              0 0 0 1 0" />
+          </filter>
+        </defs>
+      </svg>
       <img
         className="engraving"
         src={mailbox}

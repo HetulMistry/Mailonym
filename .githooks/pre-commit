@@ -1,0 +1,19 @@
+#!/bin/sh
+# Check only. Rewriting files here could mix unstaged work into the commit.
+set -e
+
+# Read staged content, because CRLF working copies on Windows always fail gofmt.
+unformatted=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -- '*.go' |
+  while IFS= read -r file; do
+    if ! result=$(git show ":$file" | gofmt -l) || [ -n "$result" ]; then
+      printf '%s\n' "$file"
+    fi
+  done)
+if [ -n "$unformatted" ]; then
+  printf 'Run gofmt -w on these files, then stage them again:\n%s\n' "$unformatted" >&2
+  exit 1
+fi
+
+if ! git diff --cached --quiet --diff-filter=ACMR -- web; then
+  bun run biome lint --staged --no-errors-on-unmatched web
+fi

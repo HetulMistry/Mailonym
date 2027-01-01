@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router";
 
 import { App } from "../src/app";
 
@@ -13,7 +14,11 @@ it("shows the Mailonym identity and the running API version", async () => {
     "fetch",
     vi.fn().mockResolvedValue(Response.json({ version: "test" })),
   );
-  render(<App />);
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  );
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
     "Many aliases. One inbox.",
   );
@@ -25,7 +30,11 @@ it("shows the Mailonym identity and the running API version", async () => {
 it("keeps demo changes local when the API is unavailable", async () => {
   const request = vi.fn().mockRejectedValue(new Error("offline"));
   vi.stubGlobal("fetch", request);
-  render(<App />);
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  );
   await screen.findByText("API unavailable");
   const [shop, news, code] = screen.getAllByRole("switch");
   expect(screen.getAllByRole("listitem")).toHaveLength(3);

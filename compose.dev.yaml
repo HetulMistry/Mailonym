@@ -1,0 +1,8 @@
+# Used by `bun run dev:local`. Docker publishes no ports from an internal network,
+# so Mailpit also joins a regular one that this computer can reach.
+services:
+  mailpit:
+    networks: [mail-capture, mailpit-host]
+
+networks:
+  mailpit-host:

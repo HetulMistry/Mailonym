@@ -42,6 +42,14 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - mail:/var/lib/mailonym/mail
+    environment:
+      MAILONYM_DATABASE_URL: 'postgres://mailonym:development@postgres:5432/mailonym?sslmode=disable'
+      MAILONYM_PUBLIC_URL: http://127.0.0.1:8080
+      MAILONYM_SMTP_ADDRESS: mailpit:1025
+      MAILONYM_SMTP_FROM: no-reply@mailonym.local
+      MAILONYM_CLERK_PUBLISHABLE_KEY: ${MAILONYM_CLERK_PUBLISHABLE_KEY:-}
+      MAILONYM_CLERK_SECRET_KEY: ${MAILONYM_CLERK_SECRET_KEY:-}
+    networks: [core, mail-capture]
 
   mailpit:
     image: axllent/mailpit:v1.27.9
