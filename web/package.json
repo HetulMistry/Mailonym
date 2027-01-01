@@ -16,10 +16,12 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "wasm": "rustc --edition=2024 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=z -C strip=symbols -C link-arg=-zstack-size=0 -C link-arg=--max-memory=0 inbox.rs -o src/workspace/inbox.wasm",
+    "dev": "bun run wasm && vite",
+    "build": "bun run wasm && bun run bundle",
+    "bundle": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "bun run wasm && vitest run"
   },
   "dependencies": {
     "matter-js": "0.20.0",
