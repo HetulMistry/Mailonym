@@ -7,6 +7,7 @@ COPY package.json bun.lock bunfig.toml ./
 COPY web/package.json web/package.json
 RUN bun install --frozen-lockfile
 COPY web web
+ARG MAILONYM_SITE_URL
 RUN bun run build
 
 FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS backend
