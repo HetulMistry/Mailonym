@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 40" fill="#1848d8">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 32 32">
   <title>Mailonym</title>
-  <path d="M2 10.5 17.5 2a9 9 0 0 1 9 0L42 10.5 22 24z"/>
-  <path d="M1 14.5 19.5 27a4.5 4.5 0 0 0 5 0L43 14.5V33a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5z"/>
-  <path fill="white" d="M10 11h24v1.5L22 20.6 10 12.5z"/>
+  <path fill="none" stroke="#1848d8" stroke-width="3" stroke-linecap="round" d="M26.5 29.7A14.5 14.5 0 1 1 32.5 18v2.5a3.75 3.75 0 0 1-7.5 0"/>
+  <path fill="#1848d8" d="M9.5 12h17L18 18.5zM9.5 15.5l8.5 6.5 8.5-6.5V24h-17z"/>
 </svg>
