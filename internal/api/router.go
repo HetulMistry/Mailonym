@@ -111,6 +111,10 @@ func serveFrontend(w http.ResponseWriter, r *http.Request, assets fs.FS) {
 		problem(w, http.StatusServiceUnavailable)
 		return
 	}
+	if r.URL.Path != "/" {
+		// Sign-in, the app and unknown paths share the landing page's HTML.
+		w.Header().Set("X-Robots-Tag", "noindex")
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
 	if r.Method != http.MethodHead {
