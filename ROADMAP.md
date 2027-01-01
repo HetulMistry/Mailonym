@@ -32,4 +32,10 @@ Phase 0 is complete in Go and React. Phase 1 has loopback LMTP ingestion for one
 | 14 | Organization roles, shared identities, governance and audit |
 | 15 | Repeat deliverability, load, recovery and security qualification for expanded deployments |
 
+### Client memory and Rust migration
+
+Continue moving inbox state, search and draft handling to Rust compiled to WebAssembly. Prioritize reducing actual RAM usage. Avoid keeping duplicate message data in JavaScript and Wasm.
+
+Benchmark each migration against the previous production build using the same browser, machine and 100,000 synthetic messages across multiple accounts. Record peak and steady-state resident RAM for the browser process tree, with an idle baseline, during inbox load, scrolling, search, account switching and message opening. Repeat the flow and check how much memory remains after closing messages and returning to idle. Report JavaScript heap, Wasm memory and download size separately.
+
 The [system design](docs/architecture/SYSTEM_DESIGN.md) and proposed [Rust transition](docs/decisions/ADR-023.md) describe the target. Update OpenAPI, migrations, deployment instructions and tests as each capability is implemented.

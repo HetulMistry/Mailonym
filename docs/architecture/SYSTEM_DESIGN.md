@@ -24,6 +24,8 @@ flowchart TD
   Vite["Vite production build"] --> HTTP
 ```
 
+The workspace loads a small Rust module from the same-origin JavaScript bundle. It computes folder membership from three flags without a heap, a stack in linear memory or a second copy of the mailbox. The UI computes unread counts and the active list in one pass. If Wasm compilation is blocked, equivalent browser logic keeps the inbox available. Neither path authorizes access.
+
 ## Foundation and boundaries
 
 - `cmd/mailonym` dispatches `serve`, `version`, `doctor` and `migrate`. Potential worker, mail, backup, restore, admin and config modes share this binary once their modules exist.

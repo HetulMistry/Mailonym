@@ -9,7 +9,28 @@ The owner delegated visual direction for the public landing page. Record the sou
 | Existing Mailonym landing page palette and typography (`web/src/styles.css`) | Visual reference for login and workspace preview. Continue warm paper, cobalt and restrained serif display type. |
 | Existing shadcn button (`web/src/components/ui/button.tsx`) and local icons | Shared actions and navigation. Workspace content is sample content, not an account session. |
 
-The skip action appears only in Vite development builds. It grants access to sample UI in the browser session and is not server authentication. Email sign-in uses a single-use magic link and The Google button uses the optional Clerk flow when configured, with pending/error states and an accessible callback status page. The existing Mailonym palette and shadcn button remain its visual reference. The workspace still contains sample content after authentication.
+The skip action appears only in Vite development builds. It grants access to sample UI in the browser session and is not server authentication. Email sign-in uses a single-use magic link and The Google button uses the optional Clerk flow when configured, with pending/error states and an accessible callback status page. The existing Mailonym palette and shadcn button remain its visual reference. The workspace still contains sample mail after authentication.
+
+### Main app direction
+
+The owner wants the main app to feel like [Notion](https://www.notion.com) or [Arc](https://arc.net). Use them as references for calm chrome, a sidebar that holds navigation and accounts, content that fills the window, and fast keyboard use. Do not copy their layouts or assets. Mailonym keeps its own paper, cobalt and type.
+
+In the app, use quiet buttons, tags and keys for most controls. The owner found the first version plain and static, so its post office details now carry hierarchy and state:
+
+- Each account has an ink (cobalt, fern or madder in `sample-mail.ts`, with light and dark values in `workspace.css`). Its stamps use that ink, and opening the account re-inks the whole app.
+- Mail that was new on arrival leads the inbox as envelope cards. Other mail stays in quiet rows.
+- A solid stamp is unread. A pale, cancelled stamp is read. Screen readers hear "unread".
+- The engraving covers the top of lists and the alias page in the current ink. `workspace/engraving.webp` is `mailbox.webp` with its darkness saved as transparency.
+- Archived and sent letters fly to their place in the sidebar, and opening a letter strikes its postmark. Reduced motion skips both.
+
+The workspace at `/app` (`web/src/workspace/`) follows this direction with sample mail from `web/src/sample-mail.ts`:
+
+- A tinted frame holds a sidebar that hides with Ctrl \. On phones the sidebar is a drawer.
+- The list and the open message sit side by side as sheets. Below 1100px the message covers the list.
+- The address holds the view, account and message, so Back and reload keep your place.
+- Ctrl K searches mail and runs commands. J, K, E, S, C, Z and / work outside text fields.
+- Unsent messages and replies survive closing their window, but not a reload.
+- Everything stays in memory and is labelled as sample mail. Nothing is sent or saved.
 
 ## Landing page
 
@@ -18,14 +39,48 @@ Theme switching retains the paper and engraving reference. Dark mode uses charco
 | Resource | Use and constraints |
 | --- | --- |
 | [Engraving example in the pinned design guide](https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/references/refs.md) | Single visual reference for the landing page. Use a cobalt engraving on warm paper and serif display type. |
-| `web/public/mailonym.svg` and `web/src/mailbox.webp` | Original envelope mark and generated mailbox illustration for Mailonym. Bundle both locally. The illustration is decorative. |
+| `web/public/mailonym.svg`, `web/public/icon.svg` and `web/src/mailbox.webp` | Original Mailonym mark, its favicon tile and the generated mailbox illustration. The mark is an @ whose letter is an envelope, for mail at any domain or alias. The owner approved it, so do not redraw it. Do not put an M in the ring, which resembles CoinMarketCap. It is cobalt on light and white on dark. Bundle all three locally. The illustration is decorative. |
 | `web/src/styles.css` and `web/src/dm-sans.woff2` | Local Times serif stack for headings and a Latin subset of [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) for body and controls. Keep the SIL OFL notice. |
-| `web/src/components/ui/button.tsx` | [shadcn/ui New York button](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/button.tsx) adapted for native buttons and anchor styles. Keep the MIT notice. |
+| `web/src/components/ui/` and `web/src/controls.css` | Shared controls, adapted from [shadcn/ui](https://github.com/shadcn-ui/ui). Keep the MIT notice. See [Controls](#controls). |
 | `web/src/components/icon.tsx` | [Lucide](https://github.com/lucide-icons/lucide) line icons and the GitHub mark from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0). Notices ship under `web/public/licenses`. |
 
-Use sample addresses only for the interactive demo. The diagram illustrates planned forwarding, makes no delivery requests and stores nothing. Check the version endpoint in the footer independently.
+The owner asked for the page to present the full email client with motion, interaction and easter eggs, and named the portfolio and [Stylenome](https://stylenome.site) as references. They guide the level of interaction. Mailonym's own post office world supplies the objects, so no layout, color or asset is copied.
 
-The hero enters once, with the mailbox appearing when its image loads. In `web/src/components/mailbox.tsx`, original SVG envelopes follow a loop into the existing engraving. Motion runs the flight and the enabled demo routes while visible. The mailbox control pauses or resumes both. Reduced motion restores the static engraving and leaves the routes and alias count readable. The collapsible inbox preview shows one sample message per enabled alias, including an empty state when all are off.
+| Section | Behavior and constraints |
+| --- | --- |
+| Hero | The headline enters once and its second line is inked. Envelopes loop, enter the opening and drop behind the engraved stack without fading. The flag, a second layer of the same illustration, kicks at each landing. Opening the mailbox throws a few letters out. The mailbox control pauses or resumes the loops. |
+| Sample inbox (`inbox-demo.tsx`) | Account filter, search, star, archive, undo and J, K, E, S, Z and / shortcuts while focus is inside. Scrolling opens an envelope and lowers it, so the page pulls the inbox out. The inbox never moves, and focus inside it opens the envelope at once. Without scroll timelines the envelope is already open. |
+| Domains (`domain-demo.tsx`) | A typed domain is written on an envelope, postmarked and used in example DNS records. Nothing is looked up, sent or saved. |
+| Aliases (`alias-demo.tsx`) | Three switches, routes and a collapsible preview with an empty state. |
+| Trackers (`tracker-loupe.tsx`) | A magnifying glass follows the pointer over a sample newsletter and shows a hidden pixel, a tagged link and a remote logo. Three tags move it for keyboard and touch. Marked as planned. |
+| Price list (`rate-card.tsx`) | Every feature at $0 with its status. Keep the statuses in step with the roadmap. |
+| Post pile (`post-pile.tsx`) | Letters and stamps fall, stack and can be thrown, using [matter-js](https://github.com/liabru/matter-js) (MIT) for physics. The owner approved adding libraries for this page on 2027-01-01. Motion remains the only animation library. It loads when the section is reached and stops once the letters rest. The pile is decorative and hidden from assistive technology. Reduced motion shows it already settled. |
+| Footer wordmark (`wordmark.tsx`) | The dot of the i walks the word once when first seen, then hops to the letter under the pointer. A press ripples the letters. Decorative and hidden from assistive technology. |
+| Stamps (`stamps.tsx`) | Six easter eggs, kept in `localStorage` under `mailonym-stamps`. The album lists a hint for each. Stamps never gate content. |
+
+Use sample content and `.example` addresses. The demos make no delivery requests. State plainly that the product is in development, and do not add customer counts, testimonials or comparisons without a source. Reduced motion leaves every control and result in place without travel, and the page remains usable if storage is blocked. The footer shows the API version when available. Connection errors appear in development builds only.
+
+## Type
+
+The owner limits the product to two typefaces: the Times stack for the Mailonym name, headings and addresses, and DM Sans for everything else, code included. The name uses the same lettering as the footer wordmark wherever it appears. Do not use italics. A phrase that needs emphasis in a main heading uses `Engraved` (`engraved.tsx`): hatched letters that are inked on arrival, with the ink lifting under a mouse. Use it once per page.
+
+## Controls
+
+The owner asked for controls with the brand's character: tactile, flat and light. They are drawn in CSS as post office paper and add no dependency. `web/public/cancel.svg` is the one asset.
+
+| Control | Look and use |
+| --- | --- |
+| Primary button | A perforated stamp, one per view. Engraved hatching inks in on hover. |
+| Outline button | An envelope. Its airmail edge appears on hover and focus. |
+| Quiet button | A tool inside a panel. Postmark rings appear on hover. |
+| Field | An address line that inks on focus. A valid address is postmarked. Errors use a dashed line with a message. |
+| Dropdown | Owner-approved [react-select](https://react-select.com/) in unstyled mode. Use the shared searchable field for senders and alias domains. |
+| Switch | A letter slides across the track. |
+| Tag, badge, key, disclosure | A punched parcel tag, a status label with more ink for finished work, a typewriter key and an envelope flap. |
+
+Pressing a button leaves a cancellation mark that fades, and the same mark moves while a button is busy. Set `aria-busy` for that state. Disabled controls use a dashed outline. Reduced motion keeps every state and removes the movement.
+
+Development builds show every control at `/components`. Production builds leave the page out. Add a control there when you add or change one.
 
 ## Owner-provided development references
 
