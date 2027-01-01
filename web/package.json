@@ -2,6 +2,18 @@
   "name": "@mailonym/web",
   "private": true,
   "version": "0.0.0",
+  "description": "Website and web client for Mailonym.",
+  "homepage": "https://github.com/HetulMistry/Mailonym#readme",
+  "bugs": {
+    "url": "https://github.com/HetulMistry/Mailonym/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HetulMistry/Mailonym.git",
+    "directory": "web"
+  },
+  "author": "Mailonym contributors",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite",

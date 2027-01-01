@@ -2,6 +2,27 @@
   "name": "mailonym",
   "private": true,
   "version": "0.0.0",
+  "description": "Free, self-hosted email client for custom domains and existing accounts, with aliases and privacy controls. In development.",
+  "keywords": [
+    "email",
+    "email-client",
+    "self-hosted",
+    "privacy",
+    "email-aliases",
+    "custom-domain",
+    "webmail",
+    "imap"
+  ],
+  "homepage": "https://github.com/HetulMistry/Mailonym#readme",
+  "bugs": {
+    "url": "https://github.com/HetulMistry/Mailonym/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HetulMistry/Mailonym.git"
+  },
+  "author": "Mailonym contributors",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "packageManager": "bun@1.4.5",
   "workspaces": [
