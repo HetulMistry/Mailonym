@@ -1,0 +1,533 @@
+/* Shared controls. Everything a visitor presses or fills in is post office
+   paper: stamps, envelopes, address lines and parcel tags. All of it is flat. */
+
+/* Buttons. Pressing any of them leaves a wavy cancellation mark that dries. */
+.action {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.action svg {
+  flex-shrink: 0;
+}
+.action::before,
+.action::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.action::after {
+  inset: 4px;
+  background: currentColor;
+  mask: url("/cancel.svg");
+  opacity: 0;
+}
+.action:active:not(:disabled)::after {
+  opacity: 0.16;
+}
+
+/* The main action is a stamp. The engraver's hatching inks in from the left. */
+.action-primary {
+  color: var(--on-primary);
+}
+.action-primary::before {
+  --hole: 1.5px;
+  --pitch: 8px;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--color-primary) 0 0) no-repeat right / 100% 100%,
+    repeating-linear-gradient(
+      -45deg,
+      var(--color-primary-hover) 0 1px,
+      var(--color-primary) 1px 5px
+    );
+  mask:
+    radial-gradient(var(--hole), #0000 80%, #000) round calc(var(--pitch) / -2)
+    calc(var(--pitch) / -2) / var(--pitch) var(--pitch),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - var(--pitch))
+    calc(100% - var(--pitch));
+}
+.action-primary:is(:hover, :focus-visible):not(:disabled)::before {
+  background-size:
+    0% 100%,
+    auto;
+}
+
+/* The second action is an envelope. Its airmail edge shows when it is picked. */
+.action-outline {
+  border: 1px solid var(--color-line);
+  background: var(--surface);
+}
+.action-outline::before {
+  inset: -1px;
+  padding: 2px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-primary) 0 6px,
+    var(--surface) 6px 12px,
+    var(--color-ink) 12px 18px,
+    var(--surface) 18px 24px
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+}
+.action-outline:is(:hover, :focus-visible):not(:disabled)::before {
+  opacity: 0.55;
+}
+.action-outline[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--soft);
+  color: var(--color-primary);
+}
+
+/* Small tools carry no frame until they are needed, then a postmark's rings. */
+.action-quiet:hover:not(:disabled) {
+  color: var(--color-primary);
+}
+.action-quiet::before {
+  border: 1px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: -5px;
+  opacity: 0;
+}
+.action-quiet:is(:hover, [aria-expanded="true"]):not(:disabled)::before {
+  opacity: 0.24;
+}
+
+.action-small {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+}
+.action-icon {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.action-quiet.action-icon {
+  border-radius: 50%;
+}
+.action:disabled {
+  cursor: not-allowed;
+}
+.action:disabled:not([aria-busy="true"]) {
+  border: 1px dashed var(--muted);
+  background: none;
+  color: var(--muted);
+}
+.action:disabled:not([aria-busy="true"])::before {
+  display: none;
+}
+.action[aria-busy="true"] {
+  cursor: progress;
+}
+.action[aria-busy="true"]::after {
+  opacity: 0.14;
+}
+
+/* Fields are the address lines of an envelope. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 52px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-line);
+  border-bottom-color: var(--muted);
+  border-radius: 4px 4px 0 0;
+  background:
+    linear-gradient(var(--color-primary) 0 0) no-repeat left bottom / 0% 3px,
+    var(--surface);
+}
+.field input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  background: none;
+  color: var(--color-ink);
+  /* Forced colors paints this where the drawn line disappears. */
+  outline: 2px solid transparent;
+}
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.field:focus-within {
+  border-color: var(--color-primary);
+  background-size:
+    100% 3px,
+    auto;
+}
+.field:has([aria-invalid="true"]) {
+  border-color: var(--color-ink);
+  border-bottom: 3px dashed var(--color-ink);
+}
+.field-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -4px;
+  border: 1px solid;
+  outline: 1px solid;
+  outline-offset: -4px;
+  border-radius: 50%;
+  color: var(--color-primary);
+  rotate: -12deg;
+  opacity: 0;
+}
+:is(input[type="email"]:valid:not(:placeholder-shown), input[data-ready="true"])
+  + .field-mark {
+  opacity: 1;
+}
+
+/* The embedded app's CSP blocks Emotion's runtime styles, including layout. */
+.select {
+  position: relative;
+  min-width: 0;
+}
+.select [class$="-a11yText"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.select .select__control {
+  min-height: 52px;
+  flex-wrap: nowrap;
+  cursor: text;
+}
+.select .select__value-container {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.select__value-container > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.select__single-value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.select__dropdown-indicator svg {
+  fill: currentColor;
+}
+.select .select__indicators {
+  color: var(--muted);
+  cursor: pointer;
+}
+.select .select__menu {
+  position: absolute;
+  width: 100%;
+  z-index: 2;
+  margin-block: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+.select-menu-bottom {
+  top: 100%;
+}
+.select-menu-top {
+  bottom: 100%;
+}
+.select .select__menu-list {
+  position: relative;
+  max-height: min(264px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.select .select__option,
+.select .select__menu-notice {
+  padding: 10px 12px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.select .select__option {
+  cursor: pointer;
+}
+.select__option--is-focused {
+  background: var(--soft-hover);
+}
+.select__option--is-selected {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* A letter slides along the switch. */
+.switch {
+  appearance: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 48px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--switch-off);
+  cursor: pointer;
+}
+.switch::before {
+  --fold: #10192c;
+  content: "";
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+  background:
+    linear-gradient(to top right, #0000 46%, var(--fold) 46% 54%, #0000 54%)
+    no-repeat 0 0 / 50% 65%,
+    linear-gradient(to top left, #0000 46%, var(--fold) 46% 54%, #0000 54%)
+    no-repeat 100% 0 / 50% 65%,
+    #fff;
+}
+.switch:checked {
+  background: var(--color-primary);
+}
+.switch:checked::before {
+  translate: 18px;
+}
+
+/* Parcel tags. The punched hole is inked on the one in use. */
+.tag {
+  display: flex;
+  max-width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 20px 4px 4px 20px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+.tag button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-inline: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.tag button:first-child::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.tag button + button {
+  padding-left: 4px;
+  color: var(--muted);
+}
+.tag button:hover {
+  color: var(--color-primary);
+}
+.tag:has([aria-pressed="true"]) {
+  border-color: var(--color-primary);
+  background: var(--soft);
+}
+.tag [aria-pressed="true"]::before {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+/* Status labels read by density of ink: printed, half printed, outlined. */
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px dashed var(--muted);
+  border-radius: 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.badge[data-ink="half"] {
+  border: 1px solid var(--color-primary);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--card-line) 0 1px,
+    var(--surface) 1px 5px
+  );
+  color: var(--color-ink);
+}
+.badge[data-ink="full"] {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--on-primary);
+}
+
+/* Typewriter keys */
+kbd {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  border: 1px solid var(--muted);
+  outline: 1px solid var(--card-line);
+  outline-offset: -4px;
+  border-radius: 50%;
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.75rem;
+}
+kbd + kbd {
+  margin-left: 0;
+}
+
+/* Links are marked with a tear line. */
+.text-link {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 6px;
+  margin-top: 16px;
+  padding-block: 8px;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline dashed 1px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+.text-link:hover {
+  text-decoration-style: solid;
+}
+
+/* An envelope whose flap lifts when its content is open. */
+.flap {
+  flex: none;
+  overflow: visible;
+  color: var(--color-primary);
+}
+.flap path {
+  transform-origin: 50% 8px;
+}
+:is([open] > summary, [aria-expanded="true"]) .flap path {
+  transform: scaleY(-1);
+}
+
+@media (max-width: 760px) {
+  .action-small,
+  .tag button {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .action {
+    border: 1px solid;
+  }
+  .switch {
+    appearance: auto;
+  }
+  .switch::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .select__menu {
+    transition: opacity var(--feedback);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .action {
+    transition:
+      transform var(--feedback),
+      color var(--feedback),
+      background-color var(--feedback),
+      border-color var(--feedback);
+  }
+  .tag,
+  .tag button:first-child::before {
+    transition:
+      background-color var(--feedback),
+      border-color var(--feedback),
+      opacity var(--feedback),
+      transform var(--feedback);
+  }
+  .tag button {
+    transition: color var(--feedback);
+  }
+  .action::before {
+    transition:
+      background-size 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity var(--feedback);
+  }
+  .action::after {
+    transition: opacity 320ms ease-out;
+  }
+  .action:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  .action:active:not(:disabled)::after {
+    transition-duration: 0s;
+  }
+  .action[aria-busy="true"]::after {
+    animation: cancel 900ms linear infinite;
+  }
+  .field {
+    transition:
+      border-color var(--feedback),
+      background-size 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .field-mark {
+    scale: 1.12;
+    transition:
+      opacity var(--feedback),
+      scale var(--feedback);
+  }
+  :is(
+      input[type="email"]:valid:not(:placeholder-shown),
+      input[data-ready="true"]
+    )
+    + .field-mark {
+    scale: 1;
+  }
+  .switch {
+    --slide: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color var(--slide);
+  }
+  .switch::before {
+    transition:
+      translate var(--slide),
+      rotate var(--slide);
+  }
+  .switch:active:not(:disabled)::before {
+    rotate: -8deg;
+    transition-duration: 220ms, 0s;
+  }
+  .flap path {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes cancel {
+  to {
+    mask-position: 24px 0;
+  }
+}
