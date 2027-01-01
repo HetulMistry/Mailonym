@@ -1,13 +1,16 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Link, Navigate, useNavigate } from "react-router";
 
+import { Engraved } from "./components/engraved";
 import { Icon } from "./components/icon";
-import { Button, buttonVariants } from "./components/ui/button";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
 import { ThemeToggle } from "./components/theme-toggle";
 
 import { startGoogle } from "./clerk";
 
-const demoKey = "mailonym-development-preview";
+export const demoKey = "mailonym-development-preview";
 
 type Account = { email: string };
 
@@ -19,7 +22,7 @@ async function session(): Promise<Account | null> {
   return response.json();
 }
 
-async function post(path: string, payload: object): Promise<Response> {
+export async function post(path: string, payload: object): Promise<Response> {
   return fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -131,7 +134,7 @@ export function Login() {
         <aside className="login-story">
           <span className="eyebrow">Your mail, your rules</span>
           <h1>
-            One place for <em>every identity.</em>
+            One place for <Engraved>every identity.</Engraved>
           </h1>
           <p>
             Give each service its own address. See where messages arrive, and
@@ -156,6 +159,7 @@ export function Login() {
           <Button
             className="google-action"
             variant="outline"
+            aria-busy={googlePending}
             disabled={
               pending ||
               googlePending ||
@@ -174,11 +178,14 @@ export function Login() {
               try {
                 await startGoogle(providers.clerkPublishableKey);
               } catch {
-                setMessage(
-                  "Google sign-in could not be started. Please try again.",
-                );
-                setGooglePending(false);
-                requestAnimationFrame(() => button.focus());
+                // A disabled button cannot take focus, so enable it first.
+                flushSync(() => {
+                  setMessage(
+                    "Google sign-in could not be started. Please try again.",
+                  );
+                  setGooglePending(false);
+                });
+                button.focus();
               }
             }}
           >
@@ -193,7 +200,7 @@ export function Login() {
           </div>
           <form onSubmit={submit}>
             <label htmlFor="email">Email address</label>
-            <input
+            <Input
               id="email"
               name="email"
               type="email"
@@ -203,6 +210,7 @@ export function Login() {
             />
             <Button
               type="submit"
+              aria-busy={pending}
               disabled={pending || googlePending || !providers.email}
             >
               {pending ? "Sending link…" : "Email me a sign-in link"}{" "}
@@ -271,7 +279,11 @@ export function Verify() {
         <span className="eyebrow">One final step</span>
         <h1>Confirm your email.</h1>
         <p role="status">{status}</p>
-        <Button onClick={confirm} disabled={!token || status === "Confirming…"}>
+        <Button
+          onClick={confirm}
+          aria-busy={status === "Confirming…"}
+          disabled={!token || status === "Confirming…"}
+        >
           Confirm and continue <Icon name="arrow-right" size={18} />
         </Button>
         <Link to="/login" className="text-link">
@@ -279,90 +291,5 @@ export function Verify() {
         </Link>
       </section>
     </main>
-  );
-}
-
-export function Dashboard() {
-  const navigate = useNavigate();
-  const preview =
-    import.meta.env.DEV && sessionStorage.getItem(demoKey) === "yes";
-  async function leave() {
-    sessionStorage.removeItem(demoKey);
-    if (!preview) await post("/api/v1/auth/logout", {});
-    navigate("/login", { replace: true });
-  }
-  return (
-    <div className="product-page dashboard-page">
-      <header className="product-top wrap">
-        <Link to="/" className="brand">
-          <img src="/mailonym.svg" alt="" width="36" height="34" />
-          Mailonym
-        </Link>
-        <div className="product-top-actions">
-          <ThemeToggle />
-          <Button variant="outline" onClick={leave}>
-            {preview ? "Leave preview" : "Sign out"}
-          </Button>
-        </div>
-      </header>
-      <main className="dashboard-layout wrap">
-        <aside className="dashboard-sidebar" aria-label="Workspace navigation">
-          <span className="eyebrow">Personal workspace</span>
-          <div className="sidebar-active">
-            <Icon name="inbox" /> Overview
-          </div>
-          <p>
-            Identities and messages will appear here when account and mail
-            processing are ready.
-          </p>
-          <span className="sidebar-bottom">Development preview</span>
-        </aside>
-        <div className="dashboard-content">
-          <div className="dashboard-heading">
-            <div>
-              <span className="eyebrow">Workspace overview</span>
-              <h1>Good to see you.</h1>
-              <p>A home for your email identities, all under your control.</p>
-            </div>
-            <span className="demo-badge">
-              {preview ? "Sample workspace" : "Workspace setup in progress"}
-            </span>
-          </div>
-          <div className="dashboard-cards">
-            <section className="dashboard-card">
-              <Icon name="inbox" />
-              <span>Inbox</span>
-              <strong>0</strong>
-              <p>
-                No messages yet. Inbound mail processing is still in
-                development.
-              </p>
-            </section>
-            <section className="dashboard-card">
-              <Icon name="plus" />
-              <span>Identities</span>
-              <strong>0</strong>
-              <p>Creating and managing aliases will be available here.</p>
-            </section>
-          </div>
-          <section className="dashboard-next">
-            <div>
-              <span className="eyebrow">Getting started</span>
-              <h2>Your workspace is taking shape.</h2>
-              <p>
-                Mailonym is being built in stages. Follow the roadmap to see
-                what is available now and what comes next.
-              </p>
-            </div>
-            <a
-              className={buttonVariants("outline")}
-              href="https://github.com/HetulMistry/Mailonym/blob/main/ROADMAP.md"
-            >
-              View roadmap <Icon name="arrow-up-right" size={18} />
-            </a>
-          </section>
-        </div>
-      </main>
-    </div>
   );
 }

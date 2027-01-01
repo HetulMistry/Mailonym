@@ -50,3 +50,17 @@ func TestFoundationRoutes(t *testing.T) {
 		})
 	}
 }
+
+func TestOnlyLandingPageIsIndexable(t *testing.T) {
+	assets := fstest.MapFS{"index.html": {Data: []byte("<h1>Mailonym</h1>")}}
+	router := Router(slog.New(slog.NewTextHandler(io.Discard, nil)), func(context.Context) error { return nil }, assets)
+	for path, want := range map[string]string{"/": "", "/login": "noindex", "/missing": "noindex"} {
+		request := httptest.NewRequest(http.MethodGet, path, nil)
+		request.Header.Set("Accept", "text/html")
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, request)
+		if got := response.Header().Get("X-Robots-Tag"); got != want {
+			t.Errorf("%s: X-Robots-Tag = %q, want %q", path, got, want)
+		}
+	}
+}

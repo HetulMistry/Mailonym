@@ -1,0 +1,92 @@
+/* A stamp lands oversized, which must not widen a narrow page. */
+.product-page:has(.specimens) {
+  overflow-x: clip;
+}
+.specimens {
+  padding-block: 64px;
+}
+.specimens > p {
+  max-width: 36rem;
+  margin-top: 20px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 24px 64px;
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+.specimen > div:first-child > h2 {
+  font-size: 1.875rem;
+}
+.specimen > div:first-child > p {
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.specimen-body {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+.specimen-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.specimen-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.specimen-fields label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.specimen-fields .field {
+  margin-top: 8px;
+  font-weight: 400;
+}
+.specimen-body details p {
+  padding-bottom: 20px;
+}
+.specimen-body .domain-list,
+.specimen-body .text-link {
+  margin-top: 0;
+}
+.specimen-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+}
+.specimen-marks .paid-mark {
+  position: static;
+}
+.swatches,
+.icon-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 24px 16px;
+}
+.swatches span {
+  display: block;
+  height: 64px;
+  margin-bottom: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+}
+.icon-sheet {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+@media (max-width: 760px) {
+  .specimen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

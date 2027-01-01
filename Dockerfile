@@ -1,5 +1,12 @@
 # syntax=docker/dockerfile:1
 FROM --platform=$BUILDPLATFORM oven/bun:1.4.5 AS bun
+FROM --platform=$BUILDPLATFORM rust:1.100-bookworm AS rust
+RUN rustup target add wasm32-unknown-unknown
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+WORKDIR /src/web
+COPY web/package.json web/inbox.rs ./
+RUN mkdir -p src/workspace && bun run wasm
+
 FROM --platform=$BUILDPLATFORM node:24.24.0-bookworm-slim AS frontend
 WORKDIR /src
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
@@ -7,7 +14,9 @@ COPY package.json bun.lock bunfig.toml ./
 COPY web/package.json web/package.json
 RUN bun install --frozen-lockfile
 COPY web web
-RUN bun run build
+COPY --from=rust /src/web/src/workspace/inbox.wasm web/src/workspace/inbox.wasm
+ARG MAILONYM_SITE_URL
+RUN bun run --cwd web bundle
 
 FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS backend
 ARG TARGETOS

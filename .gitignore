@@ -19,3 +19,4 @@ test-results/
 .DS_Store
 /.agents/skills/unslop/
 /.agents/skills/unslop-anything/
+/web/src/workspace/inbox.wasm

@@ -2,29 +2,46 @@
   "name": "@mailonym/web",
   "private": true,
   "version": "0.0.0",
+  "description": "Website and web client for Mailonym.",
+  "homepage": "https://github.com/HetulMistry/Mailonym#readme",
+  "bugs": {
+    "url": "https://github.com/HetulMistry/Mailonym/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HetulMistry/Mailonym.git",
+    "directory": "web"
+  },
+  "author": "Mailonym contributors",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "wasm": "rustc --edition=2024 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=z -C strip=symbols -C link-arg=-zstack-size=0 -C link-arg=--max-memory=0 inbox.rs -o src/workspace/inbox.wasm",
+    "dev": "bun run wasm && vite",
+    "build": "bun run wasm && bun run bundle",
+    "bundle": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "bun run wasm && vitest run"
   },
   "dependencies": {
+    "matter-js": "0.20.0",
     "motion": "12.40.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "8.5.4"
+    "react-router": "8.5.4",
+    "react-select": "5.10.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
-    "tailwindcss": "4.3.5",
-    "@testing-library/react": "16.3.0",
     "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.0",
+    "@types/matter-js": "0.20.2",
     "@types/node": "24.10.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.2.0",
+    "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"

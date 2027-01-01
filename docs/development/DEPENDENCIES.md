@@ -9,6 +9,7 @@
 | go.yaml.in/yaml/v3 | Strict decoding of local YAML configuration |
 | React and React Router | Connectivity page and routing boundary |
 | Vite and Tailwind | Development proxy, static bundle and stylesheet toolchain |
+| matter-js | Rigid body physics for the landing page letters, loaded on demand |
 | Biome, Vitest and Playwright | Frontend lint, unit and browser checks |
 | PostgreSQL and Mailpit images | Local database and isolated email capture |
 

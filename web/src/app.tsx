@@ -1,19 +1,38 @@
-import { Component, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Link } from "react-router";
 
 import { getVersion } from "./api";
 import { AliasDemo } from "./components/alias-demo";
-import { Icon } from "./components/icon";
+import { DomainDemo } from "./components/domain-demo";
+import { Engraved } from "./components/engraved";
+import { Flap, Icon } from "./components/icon";
+import { InboxDemo } from "./components/inbox-demo";
 import {
   enter,
   enterHero,
   useMotionAllowed,
 } from "./components/landing-motion";
 import { Mailbox } from "./components/mailbox";
+import { PostPile } from "./components/post-pile";
+import { RateCard } from "./components/rate-card";
+import { Airmail, StampAlbum, useStamps } from "./components/stamps";
 import { ThemeToggle } from "./components/theme-toggle";
+import { TrackerLoupe } from "./components/tracker-loupe";
 import { Button, buttonVariants } from "./components/ui/button";
+import { Wordmark } from "./components/wordmark";
 
 const repository = "https://github.com/HetulMistry/Mailonym";
+const roadmap = `${repository}/blob/main/ROADMAP.md`;
+const setup = `git clone ${repository}
+cd Mailonym
+bun install
+bun run dev:local`;
 
 function Brand() {
   return (
@@ -24,7 +43,7 @@ function Brand() {
   );
 }
 
-function Header() {
+function Header({ onDark }: { onDark: () => void }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -51,13 +70,14 @@ function Header() {
     };
   }, [open]);
   return (
-    <header id="top">
+    <header className="site-header">
       <div className="wrap masthead">
         <Brand />
         <Button
           ref={trigger}
           className="menu-toggle"
-          variant="outline"
+          variant="quiet"
+          size="icon"
           aria-expanded={open}
           aria-controls="navigation"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -66,14 +86,27 @@ function Header() {
           <Icon name={open ? "x" : "menu"} />
         </Button>
         <nav id="navigation" aria-label="Main" data-open={open}>
-          <a href="#how-it-works">How it works</a>
-          <a href="#self-hosting">Self-hosting</a>
+          <a href="#inbox">Inbox</a>
+          <a href="#domains">Domains</a>
+          <a href="#aliases">Aliases</a>
+          <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
         </nav>
-        <div className="masthead-actions"><ThemeToggle />
-        <Link to="/login" className={`${buttonVariants("outline")} github`}>
-          Sign in <Icon name="arrow-right" size={16} />
-        </Link>
+        <div className="masthead-actions">
+          <a
+            className={`${buttonVariants("quiet", "icon")} source-link`}
+            href={repository}
+            aria-label="GitHub"
+          >
+            <Icon name="github" />
+          </a>
+          <ThemeToggle onChange={(theme) => theme === "dark" && onDark()} />
+          <Link
+            to="/login"
+            className={`${buttonVariants("outline", "small")} github`}
+          >
+            Sign in <Icon name="arrow-right" size={16} />
+          </Link>
         </div>
       </div>
     </header>
@@ -85,20 +118,22 @@ function Hero({ children }: { children: ReactNode }) {
     <section className="hero wrap" aria-labelledby="headline">
       <div ref={enterHero}>
         <h1 id="headline">
-          Many aliases. <span>One inbox.</span>
+          Every address. <Engraved>One inbox.</Engraved>
         </h1>
         <p>
-          Keep your real email private. Give each site a unique address with
-          Mailonym, an email alias service you can host yourself.
+          Mailonym is a free, self-hosted email client. Bring your own domains
+          and the accounts you already have, and hand out aliases instead of
+          your real address.
         </p>
         <div className="hero-actions">
-          <Link className={buttonVariants()} to="/login">
-            Explore Mailonym <Icon name="arrow-right" />
-          </Link>
-          <a className={buttonVariants("outline")} href="#how-it-works">
+          <a className={buttonVariants()} href="#inbox">
             Try the demo <Icon name="arrow-right" />
           </a>
+          <a className={buttonVariants("outline")} href="#self-hosting">
+            Run it locally
+          </a>
         </div>
+        <small>In development. The demos here use sample mail.</small>
       </div>
       {children}
     </section>
@@ -107,46 +142,71 @@ function Hero({ children }: { children: ReactNode }) {
 
 const questions = [
   [
+    "Can I use Mailonym for my email today?",
+    "Not yet. You can run the web app and API locally and sign in. Live mailboxes, custom domains and connected accounts are still being built, so keep your current provider for now.",
+  ],
+  [
+    "Is it really free for more than one domain?",
+    "Yes. Every feature in the self-hosted version is free, with no charge per domain or mailbox. You pay your registrar for the domain and your host for the server.",
+  ],
+  [
+    "Do I have to leave my current email provider?",
+    "No. The plan is to connect existing accounts over IMAP and SMTP. Your mail stays with the provider, and Mailonym syncs messages and folders.",
+  ],
+  [
     "What is an email alias?",
     "An alias is a second address that points to your inbox. If you use a different one for each site, you can stop mail from one site without changing your main address.",
   ],
   [
-    "Can I receive email with Mailonym today?",
-    "No. You can run the web app and API locally. Creating real aliases, receiving mail and forwarding it to a verified inbox are still in development.",
-  ],
-  [
-    "Will I need my own domain?",
-    "The planned self-hosted setup uses a domain you control for aliases. You won’t need a domain to try the demo or run the current development build.",
-  ],
-  [
-    "Will Mailonym be free to self-host?",
-    "Yes. Mailonym is designed to run without a subscription. You cover the cost of your domain and any server you use.",
+    "Who can see my mail?",
+    "Mailonym will run on a server you choose, and it sends no usage data to us. Whoever runs that server can reach the mail stored on it, and a connected provider keeps its own copy.",
   ],
 ];
 
 export function App() {
   const motionAllowed = useMotionAllowed();
   const [paused, setPaused] = useState(false);
+  const [flight, setFlight] = useState(0);
+  const stamps = useStamps();
+  const { collect } = stamps;
+  const sendAirmail = useCallback(() => {
+    setFlight((count) => count + 1);
+    collect("airmail");
+  }, [collect]);
   return (
     <>
-      <Header />
+      <Header onDark={() => collect("night")} />
       <main>
         <Hero>
           <Mailbox
             motionAllowed={motionAllowed}
             paused={paused}
             onToggle={() => setPaused((value) => !value)}
+            onOpen={() => collect("door")}
           />
         </Hero>
-        <AliasDemo motionAllowed={motionAllowed} paused={paused} />
+        <InboxDemo
+          onSearch={(query) =>
+            query.trim().toLowerCase() === "airmail" && sendAirmail()
+          }
+          onRestore={() => collect("undo")}
+        />
+        <DomainDemo onDomains={(count) => count >= 3 && collect("domains")} />
+        <AliasDemo
+          motionAllowed={motionAllowed}
+          paused={paused}
+          onAllOff={() => collect("silence")}
+        />
+        <TrackerLoupe />
+        <RateCard roadmap={roadmap} />
         <section className="wrap info" id="self-hosting">
-          <h2>Self-hosting</h2>
+          <h2>Run it on your machine</h2>
           <div>
             <p>
-              Run the development build on your own machine with Docker Compose.
-              It includes the web app, API, PostgreSQL and a test mailbox. Live
-              email delivery is still in development.
+              The development build starts the web app, the API, PostgreSQL and
+              a test mailbox. You need Docker, Go, Node.js and Bun.
             </p>
+            <SetupCommands />
             <a
               className="text-link"
               href={`${repository}/blob/main/docs/development/GETTING_STARTED.md`}
@@ -168,38 +228,74 @@ export function App() {
                 }}
               >
                 <summary>
-                  {question} <Icon name="plus" />
+                  {question} <Flap />
                 </summary>
                 <p>{answer}</p>
               </details>
             ))}
           </div>
         </section>
+        <PostPile repository={repository} />
       </main>
       <footer className="wrap">
         <Brand />
-        <a href={`${repository}/blob/main/ROADMAP.md`}>Roadmap</a>
+        <a href="#self-hosting">Self-hosting</a>
+        <a href={roadmap}>Roadmap</a>
+        <a href={repository}>GitHub</a>
+        <StampAlbum stamps={stamps} />
+        {import.meta.env.DEV && <Link to="/components">Components</Link>}
         <ApiStatus />
+        <Wordmark />
       </footer>
+      <Airmail flight={flight} onTyped={sendAirmail} />
     </>
   );
 }
 
+function SetupCommands() {
+  const [note, setNote] = useState("Copy");
+  return (
+    <div className="setup">
+      <pre>
+        <code>{setup}</code>
+      </pre>
+      <Button
+        variant="outline"
+        size="small"
+        onClick={() =>
+          navigator.clipboard
+            .writeText(setup)
+            .then(() => setNote("Copied"))
+            .catch(() => setNote("Copy failed"))
+        }
+      >
+        <Icon name={note === "Copied" ? "check" : "copy"} size={16} />
+        <span aria-live="polite">{note}</span>
+      </Button>
+    </div>
+  );
+}
+
+// Visitors can do nothing about a missing API, so only development says so.
+const unavailable = import.meta.env.DEV ? "API unavailable" : "";
+
 function ApiStatus() {
-  const [status, setStatus] = useState("Connecting to the API…");
+  const [status, setStatus] = useState(
+    import.meta.env.DEV ? "Connecting to the API…" : "",
+  );
 
   useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => {
       controller.abort();
-      setStatus("API unavailable");
+      setStatus(unavailable);
     }, 5000);
     getVersion(controller.signal)
       .then((version) => {
         if (!controller.signal.aborted) setStatus(`API connected (${version})`);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setStatus("API unavailable");
+        if (!controller.signal.aborted) setStatus(unavailable);
       })
       .finally(() => clearTimeout(timeout));
     return () => {
@@ -209,20 +305,4 @@ function ApiStatus() {
   }, []);
 
   return <p role="status">{status}</p>;
-}
-
-export class ErrorBoundary extends Component<
-  { children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  render() {
-    if (this.state.failed) return <p role="alert">Mailonym failed to load.</p>;
-    return this.props.children;
-  }
 }

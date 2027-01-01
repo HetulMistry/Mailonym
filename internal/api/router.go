@@ -24,10 +24,10 @@ func Router(log *slog.Logger, ready func(context.Context) error, assets fs.FS, a
 			w.Header().Set("X-Request-ID", requestID)
 			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("Referrer-Policy", "no-referrer")
-			w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+			w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 			if len(authService) > 0 && authService[0] != nil && authService[0].Config.ClerkIssuer() != "" {
 				origin := authService[0].Config.ClerkIssuer()
-				w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' "+origin+" https://challenges.cloudflare.com; connect-src 'self' "+origin+"; worker-src 'self' blob:; img-src 'self' data: https://img.clerk.com; style-src 'self' 'unsafe-inline'; frame-src "+origin+" https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+				w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' "+origin+" https://challenges.cloudflare.com; connect-src 'self' "+origin+"; worker-src 'self' blob:; img-src 'self' data: https://img.clerk.com; style-src 'self' 'unsafe-inline'; frame-src "+origin+" https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 			}
 			w.Header().Set("X-Frame-Options", "DENY")
 			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
@@ -110,6 +110,10 @@ func serveFrontend(w http.ResponseWriter, r *http.Request, assets fs.FS) {
 	if err != nil {
 		problem(w, http.StatusServiceUnavailable)
 		return
+	}
+	if r.URL.Path != "/" {
+		// Sign-in, the app and unknown paths share the landing page's HTML.
+		w.Header().Set("X-Robots-Tag", "noindex")
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")

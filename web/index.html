@@ -4,21 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <script>
-      try {
-        const theme = localStorage.getItem("mailonym-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
-      } catch {
-        document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-    </script>
-    <meta name="description" content="Explore Mailonym, a self-hosted email alias project. Try the interactive forwarding demo and run the development build locally." />
-    <link rel="icon" href="/mailonym.svg" type="image/svg+xml" />
-    <title>Mailonym — Self-hosted email aliases</title>
+    <script src="/theme.js"></script>
+    <meta name="description" content="Mailonym is a free, self-hosted email client in development. Bring your domains and accounts into one inbox, and use aliases to keep your address private." />
+    <meta property="og:title" content="Mailonym: a free, self-hosted email client" />
+    <meta property="og:description" content="Your own domains, existing accounts and aliases in one inbox. In development." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mailonym" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="theme-color" content="#fdfcf8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16191e" media="(prefers-color-scheme: dark)" />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Mailonym: a free, self-hosted email client</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Mailonym: a free, self-hosted email client</h1>
+      <p>Mailonym is in development. It will bring mailboxes on your own domains and existing email accounts into one inbox, with aliases that keep your address private.</p>
+      <p>This page needs JavaScript. You can read about the project on <a href="https://github.com/HetulMistry/Mailonym">GitHub</a>.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

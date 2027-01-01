@@ -4,17 +4,18 @@ Mailonym is a free, self-hosted email client in development. The [first complete
 
 ## Current development build
 
-The [planned architecture](docs/decisions/ADR-023.md) uses native Rust on the server and Rust compiled to WebAssembly in the browser. Today's checkout still uses Go, React, TypeScript, Vite and Tailwind. PostgreSQL stores application data, the filesystem stores raw mail and Mailpit captures development email. The API covers health, version and initial authentication flows.
+The [planned architecture](docs/decisions/ADR-023.md) uses native Rust on the server and Rust compiled to WebAssembly in the browser. The inbox uses Rust compiled to WebAssembly for folder membership. Go serves the API and React renders the client. PostgreSQL stores application data, the filesystem stores raw mail and Mailpit captures development email. The API covers health, version and initial authentication flows.
 
-The landing page includes an interactive alias demo, local setup links, an FAQ and API connectivity in the footer. Try the demo with `bun run dev` alone. The three sample addresses use the reserved `.example` domain. Switches change only the current page and reset on reload. Real aliases, receiving, forwarding, inboxes, reverse aliases, privacy controls, custom domains, webhooks and SDKs are roadmap features.
+The landing page presents the planned email client with browser-only demos: a sample inbox, a custom domain envelope and alias switches. It also has a price list with the status of each feature, local setup commands and an FAQ. Try it with `bun run dev` alone. Sample addresses use the reserved `.example` domain. Demo changes reset on reload, except found stamps, which stay in the browser. The footer shows the API version when the API responds. Live mailboxes, custom domains, connected accounts, aliases, masked replies, tracker blocking, webhooks and SDKs are roadmap features.
 
 ## Develop locally
 
-Install Go 1.27+, Node.js 24.24+ (24.x) or 26+, Bun 1.4.5, and Docker with Compose. Start Docker and run these commands from the repository root in PowerShell, WSL, or another shell.
+Install stable Rust with rustup, Go 1.27+, Node.js 24.24+ (24.x) or 26+, Bun 1.4.5, and Docker with Compose. Start Docker and run these commands from the repository root in PowerShell, WSL, or another shell.
 
 **Install dependencies**
 
 ```sh
+rustup target add wasm32-unknown-unknown
 bun install --frozen-lockfile
 ```
 
@@ -44,4 +45,8 @@ To run the parts in separate terminals, or for the Make and containerized workfl
 | `.github` | CI and contribution workflows |
 | `docs` | Architecture, operational guides and ADRs |
 
-See the [system design](docs/architecture/SYSTEM_DESIGN.md), [roadmap](ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md). Development Compose is for local use. The proposed licenses are AGPL-3.0 for the core and Apache-2.0 for future SDKs. Final approval and dependency license review are pending.
+See the [system design](docs/architecture/SYSTEM_DESIGN.md), [roadmap](ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md). Development Compose is for local use.
+
+## License
+
+Mailonym is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). Bundled fonts, icons and components keep [their own licenses](web/public/licenses). [ADR-020](docs/decisions/ADR-020.md) proposes Apache-2.0 for future SDKs.

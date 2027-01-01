@@ -1,0 +1,21 @@
+# Mailonym
+
+> Mailonym is a free, self-hosted email client in development. It will bring mailboxes on your own domains and existing email accounts into one inbox, with aliases, masked replies and privacy controls.
+
+- Mailonym is not ready for daily email. Live mailboxes, custom domains, connected accounts and aliases are planned. The website demos use sample mail.
+- The development build runs the website, the API and passwordless sign-in on your own machine.
+- Every feature will be free, with no charge per domain or mailbox.
+- The code is licensed under AGPL-3.0.
+
+## Project
+
+- [README](https://raw.githubusercontent.com/HetulMistry/Mailonym/main/README.md): What works today and how to run it
+- [Roadmap](https://raw.githubusercontent.com/HetulMistry/Mailonym/main/ROADMAP.md): Planned features and their order
+- [Local setup](https://raw.githubusercontent.com/HetulMistry/Mailonym/main/docs/development/GETTING_STARTED.md): Requirements, commands and troubleshooting
+- [System design](https://raw.githubusercontent.com/HetulMistry/Mailonym/main/docs/architecture/SYSTEM_DESIGN.md): Target architecture
+- [Source code](https://github.com/HetulMistry/Mailonym): Repository and issue tracker
+
+## Optional
+
+- [Self-hosting](https://raw.githubusercontent.com/HetulMistry/Mailonym/main/docs/deployment/SELF_HOSTING.md): Deployment profiles and their status
+- [Security policy](https://github.com/HetulMistry/Mailonym/security/policy): How to report a vulnerability
