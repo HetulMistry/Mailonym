@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Icon } from "./icon";
+import { Flap, Icon } from "./icon";
 import { enter, traceRoute, useLoop } from "./landing-motion";
 import { Button } from "./ui/button";
+import { Switch } from "./ui/switch";
 
 const aliases = [
   {
@@ -47,25 +48,29 @@ function revealPreview(panel: HTMLDivElement | null) {
 export function AliasDemo({
   motionAllowed,
   paused,
+  onAllOff,
 }: {
   motionAllowed: boolean;
   paused: boolean;
+  onAllOff: () => void;
 }) {
   const [enabled, setEnabled] = useState(() => aliases.map(() => true));
   const [preview, setPreview] = useState(true);
   const count = enabled.filter(Boolean).length;
 
+  function flip(index: number) {
+    const next = enabled.map((on, i) => (i === index ? !on : on));
+    setEnabled(next);
+    if (!next.includes(true)) onAllOff();
+  }
+
   return (
-    <section
-      className="demo wrap"
-      id="how-it-works"
-      aria-labelledby="demo-title"
-    >
+    <section className="demo wrap" id="aliases" aria-labelledby="demo-title">
       <div className="explanation">
-        <h2 id="demo-title">How it works</h2>
+        <h2 id="demo-title">A different address for every site</h2>
         <p>
-          Each alias forwards to the same inbox. Switch one off to see which
-          messages still get through.
+          Every alias lands in the same inbox. When one starts collecting spam,
+          switch it off and the rest keep working.
         </p>
         <small>Interactive demo · No real mail is sent</small>
       </div>
@@ -73,19 +78,13 @@ export function AliasDemo({
         <fieldset>
           <legend className="sr-only">Sample aliases</legend>
           {aliases.map(({ name, icon }, index) => (
-            <label key={name} className="alias">
+            <label key={name} className="alias" htmlFor={`alias-${name}`}>
               <Icon name={icon} />
               <span>{name}@alias.example</span>
-              <input
-                type="checkbox"
-                role="switch"
-                aria-checked={enabled[index]}
+              <Switch
+                id={`alias-${name}`}
                 checked={enabled[index]}
-                onChange={() =>
-                  setEnabled((current) =>
-                    current.map((on, i) => (i === index ? !on : on)),
-                  )
-                }
+                onChange={() => flip(index)}
               />
             </label>
           ))}
@@ -118,14 +117,15 @@ export function AliasDemo({
             </span>
           </p>
           <Button
-            variant="outline"
+            variant="quiet"
+            size="small"
             className="preview-toggle"
             aria-expanded={preview}
             aria-controls="inbox-preview"
             onClick={() => setPreview((open) => !open)}
           >
             {preview ? "Hide preview" : "Preview inbox"}
-            <Icon name="chevron" size={16} />
+            <Flap size={18} />
           </Button>
         </div>
       </div>
