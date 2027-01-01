@@ -1,8 +1,19 @@
 # Frontend resources
 
-The owner delegated visual direction for the public landing page. The following inventory covers that page only. Record the source, intended use and constraints when adding resources for other screens.
+The owner delegated visual direction for the public landing page. Record the source, intended use and constraints when adding resources for other screens.
+
+## Login and development workspace
+
+| Resource | Use and constraints |
+| --- | --- |
+| Existing Mailonym landing page palette and typography (`web/src/styles.css`) | Visual reference for login and workspace preview. Continue warm paper, cobalt and restrained serif display type. |
+| Existing shadcn button (`web/src/components/ui/button.tsx`) and local icons | Shared actions and navigation. Workspace content is sample content, not an account session. |
+
+The skip action appears only in Vite development builds. It grants access to sample UI in the browser session and is not server authentication. Email sign-in uses a single-use magic link and The Google button uses the optional Clerk flow when configured, with pending/error states and an accessible callback status page. The existing Mailonym palette and shadcn button remain its visual reference. The workspace still contains sample content after authentication.
 
 ## Landing page
+
+Theme switching retains the paper and engraving reference. Dark mode uses charcoal paper and an inverted monochrome engraving with screen blending to remove its pale image background. A compact SVG sun/moon control sits with the header actions. Manual changes reveal the new theme along an envelope-shaped fold; reduced motion and unsupported browsers switch immediately. Device preference is the default, with manual choices saved locally. The portfolio reference at https://hetulmistry.tech was attempted during review but rendered blank, so its transition was not copied.
 
 | Resource | Use and constraints |
 | --- | --- |
@@ -29,7 +40,7 @@ These resources guide frontend implementation and review.
 
 ## Required frontend workflow
 
-Run `pnpm setup:ui-review` once per checkout to install both pinned guides under `.agents/skills/` for Codex. The repository-local copies carry their upstream licenses. Setup uses Git, Node.js and access to GitHub. The script preserves an existing installation and stops on a revision mismatch.
+Run `bun run setup:ui-review` once per checkout to install both pinned guides under `.agents/skills/` for Codex. The repository-local copies carry their upstream licenses. Setup uses Git, Node.js and access to GitHub. The script preserves an existing installation and stops on a revision mismatch.
 
 1. Use one owner-approved visual reference for each screen or flow. Check the intended behavior before editing an existing flow.
 2. Apply Unslop for visual polish. Use Mailonym's approved design resources for tokens, typography, layout and component choices.
