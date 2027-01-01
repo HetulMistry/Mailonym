@@ -5,7 +5,8 @@ import { MemoryRouter, Route, Routes } from "react-router";
 vi.mock("../src/clerk", () => ({ startGoogle: vi.fn() }));
 import { startGoogle } from "../src/clerk";
 
-import { Dashboard, DevelopmentGate, Login } from "../src/product";
+import { DevelopmentGate, Login } from "../src/product";
+import { Workspace } from "../src/workspace/workspace";
 
 afterEach(() => {
   cleanup();
@@ -22,7 +23,7 @@ function flow(initial: string) {
           path="/app"
           element={
             <DevelopmentGate>
-              <Dashboard />
+              <Workspace />
             </DevelopmentGate>
           }
         />
@@ -41,10 +42,8 @@ it("redirects an unapproved preview and skips sign-in only for development", asy
   fireEvent.click(
     screen.getByRole("button", { name: /Skip sign-in for development/ }),
   );
-  expect(
-    screen.getByRole("heading", { name: "Good to see you." }),
-  ).toBeTruthy();
-  expect(screen.getByText("Sample workspace")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Inbox" })).toBeTruthy();
+  expect(screen.getByText("Sample mail")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Leave preview" }));
   expect(
     screen.getByRole("heading", { name: "Sign in to Mailonym" }),
@@ -104,19 +103,17 @@ it("starts Clerk Google login and restores the button after failure", async () =
   vi.mocked(startGoogle).mockRejectedValueOnce(new Error("offline"));
   vi.stubGlobal(
     "fetch",
-    vi
-      .fn()
-      .mockImplementation((path: string) =>
-        Promise.resolve(
-          path.endsWith("/providers")
-            ? Response.json({
-                email: true,
-                google: true,
-                clerkPublishableKey: "pk_test_fixture",
-              })
-            : new Response(null, { status: 401 }),
-        ),
+    vi.fn().mockImplementation((path: string) =>
+      Promise.resolve(
+        path.endsWith("/providers")
+          ? Response.json({
+              email: true,
+              google: true,
+              clerkPublishableKey: "pk_test_fixture",
+            })
+          : new Response(null, { status: 401 }),
       ),
+    ),
   );
   flow("/login");
   await screen.findByText("Email me a sign-in link");
@@ -129,4 +126,60 @@ it("starts Clerk Google login and restores the button after failure", async () =
   );
   expect(startGoogle).toHaveBeenCalledWith("pk_test_fixture");
   expect(button.hasAttribute("disabled")).toBe(false);
+});
+
+function openWorkspace(path = "/app") {
+  sessionStorage.setItem("mailonym-development-preview", "yes");
+  return flow(path);
+}
+
+it("archives an open message, moves on and can undo it", () => {
+  openWorkspace("/app?message=proofs");
+  expect(
+    screen.getByRole("heading", { name: "Proofs for the spring catalogue" }),
+  ).toBeTruthy();
+  fireEvent.keyDown(document.body, { key: "e" });
+  expect(
+    screen.getByRole("heading", { name: "Your parcel leaves today" }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("link", { name: /Proofs for the spring/ }),
+  ).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(
+    screen.getByRole("link", { name: /Proofs for the spring/ }),
+  ).toBeTruthy();
+});
+
+it("keeps an unfinished reply while another message is open", () => {
+  openWorkspace("/app?message=lunch");
+  fireEvent.change(screen.getByLabelText("Your reply"), {
+    target: { value: "Half past twelve works" },
+  });
+  fireEvent.click(screen.getByRole("link", { name: /Invoice 1184/ }));
+  fireEvent.click(screen.getByRole("link", { name: /Lunch on Friday/ }));
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Your reply").value).toBe(
+    "Half past twelve works",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+  expect(
+    screen.getByRole("heading", { name: "You, as maya@post.example" }),
+  ).toBeTruthy();
+});
+
+it("adds aliases and refuses invalid or repeated names", () => {
+  openWorkspace("/app?view=aliases");
+  const name = screen.getByLabelText("New alias");
+  const add = screen.getByRole("button", { name: "Add" });
+  fireEvent.change(name, { target: { value: "no spaces" } });
+  fireEvent.click(add);
+  expect(screen.getByText(/Use letters, numbers/)).toBeTruthy();
+  fireEvent.change(name, { target: { value: "Shop" } });
+  fireEvent.click(add);
+  expect(screen.getByText("shop@juniper.example already exists.")).toBeTruthy();
+  fireEvent.change(name, { target: { value: "bank" } });
+  fireEvent.click(add);
+  expect(
+    screen.getByRole("switch", { name: "bank@juniper.example" }),
+  ).toBeTruthy();
 });
